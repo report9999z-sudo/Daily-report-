@@ -37,15 +37,21 @@
         .user-info p { font-size: 12px; color: #00d2ff; }
         .logout-btn { background: rgba(255, 107, 107, 0.1); color: #ff6b6b; border: 1px solid rgba(255, 107, 107, 0.3); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
+        /* Month Filter Box on Dashboard */
+        .month-filter-box { background: rgba(0, 210, 255, 0.08); border: 1px solid rgba(0, 210, 255, 0.25); padding: 14px; border-radius: 12px; margin-bottom: 20px; }
+        .month-filter-box label { color: #00d2ff; font-weight: 600; }
+
         .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
         .option-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 25px 10px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.3s; }
         .option-card:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); }
         .option-card i { font-size: 28px; color: #00d2ff; margin-bottom: 15px; }
         .option-card h3 { font-size: 12px; color: #fff; font-weight: 600; text-transform: uppercase;}
 
-        .page-header { display: flex; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .page-header-left { display: flex; align-items: center; }
         .back-icon { font-size: 20px; color: #00d2ff; cursor: pointer; margin-right: 15px; }
         .page-header h3 { font-size: 18px; font-weight: 600; }
+        .active-month-badge { font-size: 11px; font-weight: 600; background: rgba(0, 210, 255, 0.15); color: #00d2ff; padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(0, 210, 255, 0.3); }
 
         td input { width: 100%; min-width: 100px; padding: 8px 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; color: #fff; text-align: left; }
         td input[readonly] { background: transparent; border: none; font-weight: bold; width: 50px; text-align: left; padding: 0;}
@@ -154,6 +160,15 @@
                 </div>
                 <button class="logout-btn" onclick="logoutApp()"><i class="fas fa-sign-out-alt"></i> Logout</button>
             </div>
+
+            <!-- NEW: MONTH & YEAR SELECTOR -->
+            <div class="month-filter-box">
+                <div class="input-group" style="margin-bottom:0;">
+                    <label><i class="fas fa-calendar-alt"></i> Select Working Month & Year</label>
+                    <input type="month" id="dashboardMonth" onchange="updateMonthBadges()">
+                </div>
+            </div>
+
             <div class="options-grid">
                 <div class="option-card" onclick="showPanel('assignPanel')">
                     <i class="fas fa-plus-circle"></i><h3>Assign Accounts</h3>
@@ -173,8 +188,10 @@
         <!-- 0. ASSIGN ACCOUNTS PANEL -->
         <div class="glass-panel" id="assignPanel" style="display:none;">
             <div class="page-header">
-                <i class="fas fa-arrow-left back-icon" onclick="showPanel('dashboardPanel')"></i>
-                <h3>Assign Accounts</h3>
+                <div class="page-header-left">
+                    <i class="fas fa-arrow-left back-icon" onclick="showPanel('dashboardPanel')"></i>
+                    <h3>Assign Accounts</h3>
+                </div>
             </div>
             <form id="empAssignForm">
                 <div class="form-row">
@@ -202,8 +219,11 @@
         <!-- 1. REPORT ENTRY PANEL -->
         <div class="glass-panel" id="entryPanel" style="display:none;">
             <div class="page-header">
-                <i class="fas fa-arrow-left back-icon" onclick="showPanel('dashboardPanel')"></i>
-                <h3>Report Entry</h3>
+                <div class="page-header-left">
+                    <i class="fas fa-arrow-left back-icon" onclick="showPanel('dashboardPanel')"></i>
+                    <h3>Report Entry</h3>
+                </div>
+                <span class="active-month-badge" id="badgeEntryMonth"></span>
             </div>
             <div class="input-group"><label>Select Work Date (Updates will save on this date)</label><input type="date" id="workDate" required></div>
             <div class="search-box">
@@ -216,8 +236,11 @@
         <!-- 2. MY ACCOUNTS REPORT PANEL -->
         <div class="glass-panel" id="assignReportPanel" style="display:none;">
             <div class="page-header">
-                <i class="fas fa-arrow-left back-icon" onclick="showPanel('dashboardPanel')"></i>
-                <h3>My Accounts Report</h3>
+                <div class="page-header-left">
+                    <i class="fas fa-arrow-left back-icon" onclick="showPanel('dashboardPanel')"></i>
+                    <h3>My Accounts Report</h3>
+                </div>
+                <span class="active-month-badge" id="badgeAssignMonth"></span>
             </div>
             <div class="btn-group" style="margin-bottom:20px;">
                 <button onclick="fetchMyAssignReport()" class="btn-primary" id="searchReportBtn" style="flex:1; font-size:14px; padding:10px;"><i class="fas fa-download"></i> Load My Accounts</button>
@@ -250,8 +273,11 @@
         <!-- 3. PERFORMANCE REPORT PANEL -->
         <div class="glass-panel" id="performancePanel" style="display:none;">
             <div class="page-header">
-                <i class="fas fa-arrow-left back-icon" onclick="showPanel('dashboardPanel')"></i>
-                <h3>Performance Report</h3>
+                <div class="page-header-left">
+                    <i class="fas fa-arrow-left back-icon" onclick="showPanel('dashboardPanel')"></i>
+                    <h3>Performance Report</h3>
+                </div>
+                <span class="active-month-badge" id="badgePerfMonth"></span>
             </div>
             <div class="form-row">
                 <div class="input-group"><label>From Date</label><input type="date" id="fromDate" required></div>
@@ -274,9 +300,9 @@
                 <div class="report-section" id="perfRegularSection" style="display:block;">
                     <div class="section-title">REGULAR ACCOUNTS</div>
                     <div class="cards-grid">
-                        <div class="stat-card card-assigned"><h4>Assign</h4><h2 id="perfRAssign">0</h2></div>
-                        <div class="stat-card card-completed"><h4>Comp</h4><h2 id="rComp">0</h2></div>
-                        <div class="stat-card card-balance"><h4>Pending</h4><h2 id="perfRBal">0</h2></div>
+                        <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="perfRAssign">0</h2></div>
+                        <div class="stat-card card-completed"><h4>Completed</h4><h2 id="rComp">0</h2></div>
+                        <div class="stat-card card-balance"><h4>Balance</h4><h2 id="perfRBal">0</h2></div>
                         <div class="stat-card card-lock"><h4>LOCK</h4><h2 id="rLock">0</h2></div>
                         <div class="stat-card card-pcr"><h4>PCR</h4><h2 id="rPcr">0</h2></div>
                         <div class="stat-card card-qr"><h4>QR</h4><h2 id="rQr">0</h2></div>
@@ -294,9 +320,9 @@
                 <div class="report-section page-break" id="perfMaturedSection" style="display:block; margin-top:20px;">
                     <div class="section-title" style="color: #f6d365;">MATURED ACCOUNTS</div>
                     <div class="cards-grid">
-                        <div class="stat-card card-assigned"><h4>Assign</h4><h2 id="perfMAssign">0</h2></div>
-                        <div class="stat-card card-completed"><h4>Comp</h4><h2 id="mComp">0</h2></div>
-                        <div class="stat-card card-balance"><h4>Pending</h4><h2 id="perfMBal">0</h2></div>
+                        <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="perfMAssign">0</h2></div>
+                        <div class="stat-card card-completed"><h4>Completed</h4><h2 id="mComp">0</h2></div>
+                        <div class="stat-card card-balance"><h4>Balance</h4><h2 id="perfMBal">0</h2></div>
                         <div class="stat-card card-lock"><h4>LOCK</h4><h2 id="mLock">0</h2></div>
                         <div class="stat-card card-pcr"><h4>PCR</h4><h2 id="mPcr">0</h2></div>
                         <div class="stat-card card-qr"><h4>QR</h4><h2 id="mQr">0</h2></div>
@@ -316,16 +342,39 @@
     </div>
 
     <script>
-        const today = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        const today = now.toISOString().split('T')[0];
+        const currentMonthVal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        
         document.getElementById('workDate').value = today;
         document.getElementById('fromDate').value = today;
         document.getElementById('toDate').value = today;
         document.getElementById('empAssignDate').value = today;
+        document.getElementById('dashboardMonth').value = currentMonthVal;
+
+        function getSelectedMonth() {
+            return document.getElementById('dashboardMonth').value || currentMonthVal;
+        }
+
+        function formatMonthLabel(ym) {
+            if (!ym) return "";
+            const [y, m] = ym.split('-');
+            const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+            return `${months[parseInt(m, 10) - 1]} ${y}`;
+        }
+
+        function updateMonthBadges() {
+            const label = formatMonthLabel(getSelectedMonth());
+            document.getElementById('badgeEntryMonth').innerText = label;
+            document.getElementById('badgeAssignMonth').innerText = label;
+            document.getElementById('badgePerfMonth').innerText = label;
+        }
+        updateMonthBadges();
 
         let currentExec = ""; let currentBranch = "";
         let whatsappReportString = "";
 
-        const currentYear = new Date().getFullYear();
+        const currentYear = now.getFullYear();
         const matYearSelect = document.getElementById('empMaturedYear');
         for (let y = currentYear; y >= currentYear - 15; y--) { matYearSelect.innerHTML += `<option value="${y}">${y}</option>`; }
         function toggleEmpMaturedYear() { const t = document.getElementById('empAccType').value; document.getElementById('empMaturedYearDiv').style.display = (t === 'MATURED') ? 'flex' : 'none'; }
@@ -388,7 +437,18 @@
             ['loginPanel', 'dashboardPanel', 'assignPanel', 'entryPanel', 'assignReportPanel', 'performancePanel'].forEach(id => {
                 document.getElementById(id).style.display = (id === panelId) ? 'block' : 'none';
             });
+            updateMonthBadges();
             if(panelId === 'entryPanel') loadPendingAccounts(); 
+            if(panelId === 'assignReportPanel') {
+                document.getElementById('arRegularSection').style.display = 'none';
+                document.getElementById('arMaturedSection').style.display = 'none';
+                document.getElementById('printReportBtn').style.display = 'none';
+            }
+            if(panelId === 'performancePanel') {
+                document.getElementById('perfReportContainer').style.display = 'none';
+                document.getElementById('printPerfBtn').style.display = 'none';
+                document.getElementById('copyPerfBtn').style.display = 'none';
+            }
             document.title = "Employee Portal - Sri Vishnu Priya";
         }
 
@@ -437,7 +497,9 @@
             } catch(error) { alert("Error saving: " + error.message); saveBtn.innerHTML = 'Save Accounts <i class="fas fa-save"></i>'; saveBtn.disabled = false; }
         };
 
+        // --- 1. REPORT ENTRY (Filtered by Selected Month) ---
         function loadPendingAccounts() {
+            const selectedMonth = getSelectedMonth();
             const container = document.getElementById('accountsContainer');
             container.innerHTML = '<div class="no-data"><i class="fas fa-spinner fa-spin"></i> Loading Pending...</div>';
             db.ref('assigned_accounts').once('value').then((snapshot) => {
@@ -446,7 +508,7 @@
                 if (data) {
                     for (let key in data) {
                         let item = data[key];
-                        if (item.branch === currentBranch && item.executive === currentExec && (!item.status || item.status === "Pending")) {
+                        if (item.branch === currentBranch && item.executive === currentExec && item.date && item.date.startsWith(selectedMonth) && (!item.status || item.status === "Pending")) {
                             count++; let dType = item.type === 'MATURED' ? `MATURED (${item.maturedYear})` : 'REGULAR';
                             html += `
                                 <div class="account-card" id="card_${key}">
@@ -458,7 +520,7 @@
                         }
                     }
                 }
-                container.innerHTML = count > 0 ? html : `<div class="no-data">No pending accounts found.</div>`;
+                container.innerHTML = count > 0 ? html : `<div class="no-data">No pending accounts found for ${formatMonthLabel(selectedMonth)}.</div>`;
             });
         }
 
@@ -479,10 +541,12 @@
 
         function toPoints(amount) { return (parseFloat(amount || 0) / 100000).toFixed(2); }
         
+        // --- 2. MY ACCOUNTS REPORT (Filtered by Selected Month) ---
         function fetchMyAssignReport() {
+            const selectedMonth = getSelectedMonth();
             const btn = document.getElementById('searchReportBtn');
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-            document.title = currentExec.toUpperCase() + " - ASSIGN ACCOUNTS";
+            document.title = `${currentExec.toUpperCase()} - ASSIGN ACCOUNTS (${formatMonthLabel(selectedMonth)})`;
 
             db.ref('assigned_accounts').once('value').then((snapshot) => {
                 const data = snapshot.val();
@@ -492,7 +556,7 @@
                 if(data) {
                     for(let key in data) {
                         let item = data[key];
-                        if(item.branch === currentBranch && item.executive === currentExec) {
+                        if(item.branch === currentBranch && item.executive === currentExec && item.date && item.date.startsWith(selectedMonth)) {
                             if(item.type === 'REGULAR') {
                                 regularAccounts.push(item);
                                 rAs++;
@@ -550,7 +614,7 @@
                 } else { document.getElementById('arMaturedSection').style.display = 'none'; }
 
                 if(regularAccounts.length > 0 || maturedAccounts.length > 0) document.getElementById('printReportBtn').style.display = 'block';
-                else { document.getElementById('printReportBtn').style.display = 'none'; alert("No accounts assigned yet."); }
+                else { document.getElementById('printReportBtn').style.display = 'none'; alert(`No accounts assigned for ${formatMonthLabel(selectedMonth)}.`); }
                 
                 btn.innerHTML = '<i class="fas fa-download"></i> Load My Accounts';
             });
@@ -558,11 +622,13 @@
 
         function formatDate(dStr) { if(!dStr)return""; let p = dStr.split('-'); return `${p[2]}-${p[1]}-${p[0]}`; }
 
+        // --- 3. PERFORMANCE REPORT (Filtered by Selected Month + Date Range) ---
         function fetchPerformance() {
+            const selectedMonth = getSelectedMonth();
             const fDate = document.getElementById('fromDate').value; const tDate = document.getElementById('toDate').value;
             const btn = document.getElementById('searchPerfBtn'); btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
             
-            document.title = currentExec.toUpperCase() + " - PERFORMANCE REPORT";
+            document.title = `${currentExec.toUpperCase()} - PERFORMANCE REPORT`;
 
             db.ref('assigned_accounts').once('value').then((snapshot) => {
                 const data = snapshot.val();
@@ -579,7 +645,7 @@
                 if(data) {
                     for(let k in data) {
                         let i = data[k];
-                        if(i.branch === currentBranch && i.executive === currentExec) {
+                        if(i.branch === currentBranch && i.executive === currentExec && i.date && i.date.startsWith(selectedMonth)) {
                             
                             if(i.type === 'REGULAR') {
                                 rAs++; 
@@ -674,7 +740,7 @@
                     document.getElementById('perfReportContainer').style.display = 'none'; 
                     document.getElementById('printPerfBtn').style.display = 'none'; 
                     document.getElementById('copyPerfBtn').style.display = 'none'; 
-                    alert("No accounts found!"); 
+                    alert(`No accounts found for ${formatMonthLabel(selectedMonth)}!`); 
                 }
                 btn.innerHTML = '<i class="fas fa-search"></i> Search';
             });
