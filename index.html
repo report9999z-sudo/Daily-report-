@@ -16,23 +16,23 @@
         .circle { position: fixed; border-radius: 50%; background: linear-gradient(135deg, #00d2ff, #3a7bd5); filter: blur(80px); z-index: 0; }
         .circle1 { width: 250px; height: 250px; top: -50px; left: -50px; opacity: 0.4; }
         .circle2 { width: 300px; height: 300px; bottom: -100px; right: -50px; opacity: 0.3; }
-        .container { position: relative; z-index: 1; width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 20px; }
+        .container { position: relative; z-index: 1; width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 20px; }
         .glass-panel { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 25px 20px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); }
         .header { text-align: center; margin-bottom: 25px; }
         .header h2 { font-size: 22px; font-weight: 600; color: #00d2ff; }
         .header p { font-size: 13px; color: rgba(255,255,255,0.6); }
 
-        .input-group { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px;}
-        .input-group label { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 500; text-transform: uppercase;}
+        .input-group { margin-bottom: 18px; display: flex; flex-direction: column; gap: 6px; }
+        .input-group label { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 500; text-transform: uppercase; }
         .input-group input, .input-group select { width: 100%; padding: 12px 15px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; color: #fff; outline: none; font-size: 15px; }
-        .input-group select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px;}
+        .input-group select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 12px center; background-size: 18px; }
         .input-group select option { background: #1f363d; color: white; }
         .input-group input:focus, .input-group select:focus { border-color: #00d2ff; }
 
         .btn-primary { width: 100%; padding: 14px; background: linear-gradient(135deg, #00d2ff, #3a7bd5); border: none; border-radius: 10px; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(0, 210, 255, 0.2); }
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 210, 255, 0.4); }
 
-        .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;}
+        .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; }
         .user-info h3 { font-size: 16px; color: #fff; }
         .user-info p { font-size: 12px; color: #00d2ff; }
         .logout-btn { background: rgba(255, 107, 107, 0.1); color: #ff6b6b; border: 1px solid rgba(255, 107, 107, 0.3); padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -45,7 +45,7 @@
         .option-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); padding: 25px 10px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.3s; }
         .option-card:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); }
         .option-card i { font-size: 28px; color: #00d2ff; margin-bottom: 15px; }
-        .option-card h3 { font-size: 12px; color: #fff; font-weight: 600; text-transform: uppercase;}
+        .option-card h3 { font-size: 12px; color: #fff; font-weight: 600; text-transform: uppercase; }
 
         .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
         .page-header-left { display: flex; align-items: center; }
@@ -54,14 +54,14 @@
         .active-month-badge { font-size: 11px; font-weight: 600; background: rgba(0, 210, 255, 0.15); color: #00d2ff; padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(0, 210, 255, 0.3); }
 
         td input { width: 100%; min-width: 100px; padding: 8px 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.2); border-radius: 5px; color: #fff; text-align: left; }
-        td input[readonly] { background: transparent; border: none; font-weight: bold; width: 50px; text-align: left; padding: 0;}
+        td input[readonly] { background: transparent; border: none; font-weight: bold; width: 50px; text-align: left; padding: 0; }
         td input:focus { outline: none; border-color: #00d2ff; background: rgba(0,210,255,0.05); }
 
         .search-box { position: relative; margin-bottom: 20px; }
         .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.5); }
         .search-box input { width: 100%; padding: 12px 15px 12px 45px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; font-size: 14px; outline: none; }
         .account-card { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.08); border-radius: 15px; padding: 18px; margin-bottom: 15px; transition: 0.3s; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 10px;}
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 10px; }
         .acc-no { font-size: 18px; font-weight: 700; color: #fff; letter-spacing: 1px; }
         .acc-type { font-size: 11px; font-weight: 600; background: rgba(0, 210, 255, 0.15); color: #00d2ff; padding: 4px 8px; border-radius: 6px; }
         .acc-details { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 13px; color: rgba(255,255,255,0.8); }
@@ -71,53 +71,102 @@
         .btn-update { width: 100%; padding: 10px; background: #2ed573; border: none; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.3s; }
         
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
-        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
         .print-btn { background: linear-gradient(135deg, #f6d365, #fda085); display: none; }
-        
         .copy-btn { background: linear-gradient(135deg, #25D366, #128C7E); display: none; }
         .copy-btn:hover { box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4); }
 
-        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; margin-bottom: 20px; }
-        .ar-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-        .stat-card { background: rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px; text-align: center; }
-        .stat-card h4 { font-size: 10px; color: rgba(255,255,255,0.6); text-transform: uppercase; margin-bottom: 5px; }
+        .cards-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 16px; }
+        .ar-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+        .stat-card { background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 6px; text-align: center; }
+        .stat-card h4 { font-size: 10px; color: rgba(255,255,255,0.65); text-transform: uppercase; margin-bottom: 4px; }
         .stat-card h2 { font-size: 18px; font-weight: 600; color: #fff; }
         .card-assigned h2 { color: #00d2ff; } .card-completed h2 { color: #2ed573; } .card-balance h2 { color: #ff6b6b; }
         .card-lock h2, .card-pcr h2, .card-qr h2, .card-op h2, .card-seizing h2 { color: #f6d365; }
         
-        .table-container { overflow-x: auto; background: rgba(0,0,0,0.1); border-radius: 10px; margin-bottom: 20px; }
+        .table-container { overflow-x: auto; background: rgba(0,0,0,0.12); border-radius: 10px; margin-bottom: 18px; }
         table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
-        th { font-size: 11px; color: rgba(255,255,255,0.7); text-transform: uppercase; background: rgba(255, 255, 255, 0.08); }
-        td { font-size: 12px; }
-        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; background: rgba(255,255,255,0.1); }
+        th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+        th { font-size: 11px; color: rgba(255,255,255,0.75); text-transform: uppercase; background: rgba(255, 255, 255, 0.08); }
+        td { font-size: 12.5px; }
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 600; background: rgba(255,255,255,0.12); }
+        .grand-total-row td, .total-row td { font-weight: 700; background: rgba(46, 213, 115, 0.14); color: #2ed573; border-top: 2px solid rgba(46, 213, 115, 0.35); }
         
-        .summary-title { font-size: 14px; color: #f6d365; font-weight: 600; margin: 15px 0 10px 0; text-transform: uppercase; }
+        .summary-title { font-size: 14px; color: #f6d365; font-weight: 600; margin: 14px 0 8px 0; text-transform: uppercase; }
         .summary-table th { background: rgba(0, 210, 255, 0.15); color: #00d2ff; }
-        .section-title { font-size: 16px; font-weight: 600; margin: 20px 0 10px 0; color: #00d2ff; text-transform: uppercase; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 5px;}
+        .section-title { font-size: 15px; font-weight: 600; margin: 16px 0 10px 0; color: #00d2ff; text-transform: uppercase; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 5px; }
+        .section-title.matured { color: #f6d365; }
         
         .report-section { display: none; }
-        .no-data { text-align: center; color: rgba(255,255,255,0.5); padding: 30px 0; font-size: 14px; }
+        .no-data { text-align: center; color: rgba(255,255,255,0.5); padding: 25px 0; font-size: 14px; }
         
+        .print-only { display: none; }
         .print-header { display: none; }
+
+        @media (max-width: 720px) {
+            .cards-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        /* ================= CLEAN SINGLE-PAGE A4 PRINT STYLES ================= */
         @media print {
-            @page { margin: 8mm; size: A4; }
-            body { background: #fff; color: #000; padding: 0; margin: 0; }
-            .circle, #loginPanel, #dashboardPanel, #entryPanel, #assignPanel, #performancePanel .page-header, #performancePanel .form-row, #performancePanel .btn-group, #assignReportPanel .page-header, #assignReportPanel .btn-group, .back-icon { display: none !important; }
-            .hide-print { display: none !important; }
-            .glass-panel { background: none; border: none; box-shadow: none; padding: 0; }
+            @page { margin: 8mm; size: A4 portrait; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #fff !important; color: #0f172a !important; padding: 0; margin: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+            .circle, #loginPanel, #dashboardPanel, #entryPanel, #assignPanel, .page-header, .form-row, .btn-group, .back-icon, .screen-only, .hide-print { display: none !important; }
+            .print-only { display: block !important; }
+            
+            .glass-panel { background: none !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
             .container { max-width: 100%; gap: 0; }
-            .cards-grid, .ar-cards-grid { grid-template-columns: repeat(3, 1fr); gap: 5px; }
-            #perfRegularSection .cards-grid, #perfMaturedSection .cards-grid { grid-template-columns: repeat(4, 1fr); }
-            .stat-card { border: 1px solid #000; background: #fff; padding: 8px; }
-            .stat-card h4 { color: #333; font-size: 9px; }
-            .stat-card h2 { color: #000 !important; font-size: 16px; }
-            table { border: 1px solid #000; background: transparent; margin-bottom: 8px !important; }
-            th, td { border: 1px solid #000; color: #000; padding: 3px 5px !important; font-size: 10.5px !important; line-height: 1.1; }
-            th { background: #e0e0e0 !important; color: #000; font-weight: bold; -webkit-print-color-adjust: exact; }
-            .section-title { display: none; } 
-            .summary-title { font-size: 11px !important; color: #000 !important; margin: 2px 0 2px 0 !important; font-weight: bold; text-decoration: underline;}
-            .print-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 5px; margin: 10px 0 5px 0; font-size: 12px; text-transform: uppercase; font-weight: bold; }
+
+            /* Clean Header Bar (No Company Name) */
+            .print-header {
+                display: flex !important; justify-content: space-between; align-items: center;
+                background: #f1f5f9 !important;
+                border-top: 2px solid #0f172a; border-bottom: 2px solid #0f172a;
+                padding: 6px 10px; margin-bottom: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #0f172a;
+            }
+            .print-badge {
+                border: 1.5px solid #0f172a; background: #fff !important; color: #0f172a;
+                padding: 2px 10px; border-radius: 3px; font-weight: 800; font-size: 10px; letter-spacing: 0.5px;
+            }
+
+            /* My Accounts Report: 2-Column Side-by-Side Grid */
+            .print-two-col { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
+            .ar-cards-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; margin-bottom: 8px !important; }
+
+            /* Performance Report: 8-Card Single-Page Strip */
+            .perf-section-block { margin-bottom: 8px !important; }
+            .cards-grid { display: grid !important; grid-template-columns: repeat(8, 1fr) !important; gap: 4px !important; margin-bottom: 4px !important; }
+            .stat-card { border: 1px solid #475569 !important; background: #f8fafc !important; border-radius: 3px !important; padding: 4px 2px !important; }
+            .stat-card h4 { color: #334155 !important; font-size: 8px !important; margin-bottom: 2px !important; font-weight: 700; }
+            .stat-card h2 { color: #0f172a !important; font-size: 13px !important; font-weight: 800; }
+
+            /* Crisp Tables */
+            .table-container { background: transparent !important; border-radius: 0 !important; margin-bottom: 0 !important; overflow: visible !important; }
+            table { width: 100%; border-collapse: collapse; border: 1.5px solid #0f172a !important; background: transparent; margin-bottom: 0 !important; }
+            th, td {
+                border: 1px solid #94a3b8 !important; color: #0f172a !important; padding: 3px 6px !important;
+                font-size: 10px !important; line-height: 1.25; font-variant-numeric: tabular-nums;
+            }
+            th { background: #e2e8f0 !important; font-weight: 700; border-bottom: 1.5px solid #0f172a !important; text-align: center; }
+            .print-two-col td { text-align: center; }
+            .print-two-col td.acc-col { font-weight: 600; }
+            .print-two-col td.amt-col { text-align: right; font-weight: 600; padding-right: 8px !important; }
+            tbody tr:nth-child(even) { background: #f8fafc !important; }
+            .status-badge { background: transparent !important; padding: 0 !important; color: #0f172a !important; font-size: 10px !important; }
+
+            /* Centered Summary Box (My Accounts Report) */
+            .summary-wrapper { page-break-inside: avoid; margin: 10px auto 0 auto; width: 68%; }
+            .summary-title { font-size: 10.5px !important; color: #0f172a !important; margin: 0 0 4px 0 !important; font-weight: 800; text-align: center; }
+            .summary-table th, .summary-table td { text-align: center; padding: 4px 8px !important; font-size: 10.5px !important; }
+            .grand-total-row td, .total-row td {
+                background: #e2e8f0 !important; color: #0f172a !important; font-weight: 800 !important;
+                border-top: 2px solid #0f172a !important;
+            }
+
+            .section-title { color: #0f172a !important; border-bottom: 1.5px solid #0f172a !important; font-size: 10.5px !important; font-weight: 800; margin: 4px 0 5px 0 !important; padding-bottom: 2px; }
+            #assignReportPanel .section-title { display: none !important; }
+            .no-data { color: #475569 !important; font-size: 10.5px !important; padding: 10px !important; }
             .page-break { page-break-before: always; }
         }
     </style>
@@ -161,7 +210,7 @@
                 <button class="logout-btn" onclick="logoutApp()"><i class="fas fa-sign-out-alt"></i> Logout</button>
             </div>
 
-            <!-- NEW: MONTH & YEAR SELECTOR -->
+            <!-- MONTH & YEAR SELECTOR -->
             <div class="month-filter-box">
                 <div class="input-group" style="margin-bottom:0;">
                     <label><i class="fas fa-calendar-alt"></i> Select Working Month & Year</label>
@@ -210,7 +259,7 @@
             </form>
             <div id="empTablePanel" style="display:none; margin-top:20px;">
                 <div class="table-container">
-                    <table><thead><tr><th>S.No</th><th>A/C No</th><th>INS</th><th>Amount (₹)</th></tr></thead><tbody id="empGeneratedRows"></tbody></table>
+                    <table><thead><tr><th>S.No</th><th>A/C No</th><th>INS</th><th>Amount (Rs.)</th></tr></thead><tbody id="empGeneratedRows"></tbody></table>
                 </div>
                 <button id="empSaveAllBtn" class="btn-primary" style="margin-top:15px; background:linear-gradient(135deg, #2ed573, #27ae60);" onclick="saveEmpAccounts()">Save Accounts <i class="fas fa-save"></i></button>
             </div>
@@ -247,26 +296,68 @@
                 <button onclick="window.print()" class="btn-primary print-btn" id="printReportBtn" style="flex:1; font-size:14px; padding:10px;"><i class="fas fa-print"></i> Print</button>
             </div>
 
+            <!-- REGULAR SECTION -->
             <div class="report-section" id="arRegularSection">
-                <div class="print-header"><div>Executive: <strong id="arPrintExecReg"></strong></div><div><strong>ASSIGN ACCOUNTS</strong></div><div><strong>REGULAR</strong></div></div>
+                <div class="print-only print-header">
+                    <div>Executive: <span id="arPrintExecReg"></span></div>
+                    <div>ASSIGN ACCOUNTS (<span id="arPrintMonthReg"></span>)</div>
+                    <div class="print-badge">REGULAR</div>
+                </div>
                 <div class="section-title">Regular Accounts</div>
                 <div class="ar-cards-grid">
-                    <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="arRegAssign">0</h2></div><div class="stat-card card-completed"><h4>Completed</h4><h2 id="arRegComp">0</h2></div><div class="stat-card card-balance"><h4>Balance</h4><h2 id="arRegBal">0</h2></div>
+                    <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="arRegAssign">0</h2></div>
+                    <div class="stat-card card-completed"><h4>Completed</h4><h2 id="arRegComp">0</h2></div>
+                    <div class="stat-card card-balance"><h4>Remaining</h4><h2 id="arRegBal">0</h2></div>
                 </div>
-                <div class="table-container"><table><thead><tr><th>S.No</th><th>A/C Number</th><th>INS</th><th>Amount (₹)</th><th class="hide-print">Date</th></tr></thead><tbody id="arRegTableBody"></tbody></table></div>
-                <div class="summary-title">REGULAR SUMMARY</div>
-                <div class="table-container"><table class="summary-table"><thead><tr><th>INSTALLMENTS</th><th>NO. OF ACCOUNTS</th><th>AMOUNT (Points)</th></tr></thead><tbody id="arRegSummaryBody"></tbody></table></div>
+                <div class="screen-only table-container">
+                    <table>
+                        <thead><tr><th>S.No</th><th>A/C Number</th><th>INS</th><th>Amount (Rs.)</th><th>Date</th></tr></thead>
+                        <tbody id="arRegTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="print-only print-two-col" id="arRegPrintGrid"></div>
+
+                <div class="summary-wrapper">
+                    <div class="summary-title">REGULAR SUMMARY</div>
+                    <div class="table-container">
+                        <table class="summary-table">
+                            <thead><tr><th>INSTALLMENTS</th><th>NO. OF ACCOUNTS</th><th>AMOUNT</th></tr></thead>
+                            <tbody id="arRegSummaryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <div class="report-section page-break" id="arMaturedSection">
-                <div class="print-header"><div>Executive: <strong id="arPrintExecMat"></strong></div><div><strong>ASSIGN ACCOUNTS</strong></div><div><strong>MATURED</strong></div></div>
-                <div class="section-title" style="color: #f6d365;">Matured Accounts</div>
-                <div class="ar-cards-grid">
-                    <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="arMatAssign">0</h2></div><div class="stat-card card-completed"><h4>Completed</h4><h2 id="arMatComp">0</h2></div><div class="stat-card card-balance"><h4>Balance</h4><h2 id="arMatBal">0</h2></div>
+            <!-- MATURED SECTION -->
+            <div class="report-section" id="arMaturedSection">
+                <div class="print-only print-header">
+                    <div>Executive: <span id="arPrintExecMat"></span></div>
+                    <div>ASSIGN ACCOUNTS (<span id="arPrintMonthMat"></span>)</div>
+                    <div class="print-badge">MATURED</div>
                 </div>
-                <div class="table-container"><table><thead><tr><th>S.No</th><th>A/C Number</th><th>Matured Year</th><th>INS</th><th>Amount (₹)</th><th class="hide-print">Date</th></tr></thead><tbody id="arMatTableBody"></tbody></table></div>
-                <div class="summary-title">MATURED SUMMARY</div>
-                <div class="table-container"><table class="summary-table"><thead><tr><th>YEAR OF MATURED</th><th>NO. OF ACCOUNTS</th><th>AMOUNT (Points)</th></tr></thead><tbody id="arMatSummaryBody"></tbody></table></div>
+                <div class="section-title matured">Matured Accounts</div>
+                <div class="ar-cards-grid">
+                    <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="arMatAssign">0</h2></div>
+                    <div class="stat-card card-completed"><h4>Completed</h4><h2 id="arMatComp">0</h2></div>
+                    <div class="stat-card card-balance"><h4>Remaining</h4><h2 id="arMatBal">0</h2></div>
+                </div>
+                <div class="screen-only table-container">
+                    <table>
+                        <thead><tr><th>S.No</th><th>A/C Number</th><th>Matured Year</th><th>INS</th><th>Amount (Rs.)</th><th>Date</th></tr></thead>
+                        <tbody id="arMatTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="print-only print-two-col" id="arMatPrintGrid"></div>
+
+                <div class="summary-wrapper">
+                    <div class="summary-title">MATURED SUMMARY</div>
+                    <div class="table-container">
+                        <table class="summary-table">
+                            <thead><tr><th>YEAR OF MATURED</th><th>NO. OF ACCOUNTS</th><th>AMOUNT</th></tr></thead>
+                            <tbody id="arMatSummaryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -290,52 +381,64 @@
             </div>
             
             <div class="print-header" id="printHeaderPerf">
-                <div style="flex:1; text-align:left;">Executive: <span id="printExecNamePerf"></span></div>
-                <div style="flex:1; text-align:center;">DAILY PERFORMANCE REPORT</div>
-                <div style="flex:1; text-align:right;">Date: <span id="printDateRangePerf"></span></div>
+                <div>Executive: <span id="printExecNamePerf"></span></div>
+                <div>DAILY PERFORMANCE REPORT (<span id="printMonthPerf"></span>)</div>
+                <div>Date: <span id="printDateRangePerf"></span></div>
             </div>
             
-            <div id="perfReportContainer" style="display:none; width: 100%;">
+            <!-- SINGLE-PAGE PERFORMANCE REPORT CONTAINER -->
+            <div id="perfReportContainer" style="display:none; width: 100%; margin-top: 15px;">
                 
-                <div class="report-section" id="perfRegularSection" style="display:block;">
-                    <div class="section-title">REGULAR ACCOUNTS</div>
+                <!-- 1. REGULAR CARDS -->
+                <div class="perf-section-block" id="perfRegularCardsBlock">
+                    <div class="section-title">REGULAR ACCOUNTS SUMMARY</div>
                     <div class="cards-grid">
                         <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="perfRAssign">0</h2></div>
                         <div class="stat-card card-completed"><h4>Completed</h4><h2 id="rComp">0</h2></div>
-                        <div class="stat-card card-balance"><h4>Balance</h4><h2 id="perfRBal">0</h2></div>
+                        <div class="stat-card card-balance"><h4>Remaining</h4><h2 id="perfRBal">0</h2></div>
                         <div class="stat-card card-lock"><h4>LOCK</h4><h2 id="rLock">0</h2></div>
                         <div class="stat-card card-pcr"><h4>PCR</h4><h2 id="rPcr">0</h2></div>
                         <div class="stat-card card-qr"><h4>QR</h4><h2 id="rQr">0</h2></div>
                         <div class="stat-card card-op"><h4>OP</h4><h2 id="rOp">0</h2></div>
-                        <div class="stat-card card-seizing"><h4>SEIZ</h4><h2 id="rSeize">0</h2></div>
-                    </div>
-                    <div class="table-container">
-                        <table>
-                            <thead><tr><th>S.No</th><th>Type</th><th>A/C No</th><th>INS</th><th>Payment Type</th><th>Amount (₹)</th></tr></thead>
-                            <tbody id="regTableBody"></tbody>
-                        </table>
+                        <div class="stat-card card-seizing"><h4>SEIZING</h4><h2 id="rSeize">0</h2></div>
                     </div>
                 </div>
 
-                <div class="report-section page-break" id="perfMaturedSection" style="display:block; margin-top:20px;">
-                    <div class="section-title" style="color: #f6d365;">MATURED ACCOUNTS</div>
+                <!-- 2. MATURED CARDS -->
+                <div class="perf-section-block" id="perfMaturedCardsBlock">
+                    <div class="section-title matured">MATURED ACCOUNTS SUMMARY</div>
                     <div class="cards-grid">
                         <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="perfMAssign">0</h2></div>
                         <div class="stat-card card-completed"><h4>Completed</h4><h2 id="mComp">0</h2></div>
-                        <div class="stat-card card-balance"><h4>Balance</h4><h2 id="perfMBal">0</h2></div>
+                        <div class="stat-card card-balance"><h4>Remaining</h4><h2 id="perfMBal">0</h2></div>
                         <div class="stat-card card-lock"><h4>LOCK</h4><h2 id="mLock">0</h2></div>
                         <div class="stat-card card-pcr"><h4>PCR</h4><h2 id="mPcr">0</h2></div>
                         <div class="stat-card card-qr"><h4>QR</h4><h2 id="mQr">0</h2></div>
                         <div class="stat-card card-op"><h4>OP</h4><h2 id="mOp">0</h2></div>
-                        <div class="stat-card card-seizing"><h4>SEIZ</h4><h2 id="mSeize">0</h2></div>
+                        <div class="stat-card card-seizing"><h4>SEIZING</h4><h2 id="mSeize">0</h2></div>
                     </div>
+                </div>
+
+                <!-- 3. COMBINED DAILY COLLECTED ACCOUNTS TABLE -->
+                <div class="perf-section-block" style="margin-bottom:0;">
+                    <div class="section-title">COLLECTED ACCOUNTS DETAILS</div>
                     <div class="table-container">
                         <table>
-                            <thead><tr><th>S.No</th><th>Type</th><th>A/C No</th><th>INS</th><th>Payment Type</th><th>Amount (₹)</th></tr></thead>
-                            <tbody id="matTableBody"></tbody>
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Type</th>
+                                    <th>A/C No</th>
+                                    <th>INS</th>
+                                    <th>Payment Type</th>
+                                    <th>Amount (Rs.)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="perfDailyTableBody"></tbody>
                         </table>
                     </div>
                 </div>
+
             </div>
         </div>
 
@@ -361,6 +464,20 @@
             const [y, m] = ym.split('-');
             const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
             return `${months[parseInt(m, 10) - 1]} ${y}`;
+        }
+
+        function formatMonthNumeric(ym) {
+            if (!ym) return "";
+            const [y, m] = ym.split('-');
+            return `${m}/${y}`;
+        }
+
+        function formatINR(val) {
+            return (parseFloat(val) || 0).toLocaleString('en-IN');
+        }
+
+        function sortInsKeys(a, b) {
+            return (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0);
         }
 
         function updateMonthBadges() {
@@ -467,7 +584,7 @@
             document.getElementById('empTablePanel').style.display = 'block';
             const tbody = document.getElementById('empGeneratedRows'); tbody.innerHTML = ''; 
             for (let i = 1; i <= count; i++) {
-                tbody.innerHTML += `<tr><td>${i}</td><td><input type="number" id="empAccNo_${i}" placeholder="A/C No" autocomplete="off"></td><td><input type="text" value="${insValue}" readonly tabindex="-1"></td><td><input type="number" id="empAmt_${i}" placeholder="₹"></td></tr>`;
+                tbody.innerHTML += `<tr><td>${i}</td><td><input type="number" id="empAccNo_${i}" placeholder="A/C No" autocomplete="off"></td><td><input type="text" value="${insValue}" readonly tabindex="-1"></td><td><input type="number" id="empAmt_${i}" placeholder="Rs."></td></tr>`;
             }
         });
 
@@ -513,8 +630,8 @@
                             html += `
                                 <div class="account-card" id="card_${key}">
                                     <div class="card-header"><div class="acc-no">${item.accountNumber}</div><div class="acc-type">${dType}</div></div>
-                                    <div class="acc-details"><div>Assign Date: <span>${formatDate(item.date)}</span></div><div>Target: <span>₹ ${item.amount}</span></div></div>
-                                    <div class="action-row"><select id="status_${key}"><option value="">Status</option><option value="LOCK">LOCK</option><option value="PCR">PCR</option><option value="QR">QR</option><option value="OP">OP</option><option value="SEIZING">SEIZING</option></select><input type="number" id="amt_${key}" placeholder="Collected ₹"></div>
+                                    <div class="acc-details"><div>Assign Date: <span>${formatDate(item.date)}</span></div><div>Target: <span>Rs. ${formatINR(item.amount)}</span></div></div>
+                                    <div class="action-row"><select id="status_${key}"><option value="">Status</option><option value="LOCK">LOCK</option><option value="PCR">PCR</option><option value="QR">QR</option><option value="OP">OP</option><option value="SEIZING">SEIZING</option></select><input type="number" id="amt_${key}" placeholder="Collected Rs."></div>
                                     <button class="btn-update" id="btn_${key}" onclick="updateEntry('${key}')">Submit <i class="fas fa-check-circle"></i></button>
                                 </div>`;
                         }
@@ -540,13 +657,35 @@
         };
 
         function toPoints(amount) { return (parseFloat(amount || 0) / 100000).toFixed(2); }
+
+        function buildTwoColPrintTables(accounts, isMatured) {
+            const mid = Math.ceil(accounts.length / 2);
+            const leftList = accounts.slice(0, mid);
+            const rightList = accounts.slice(mid);
+
+            const makeTable = (list, startIndex) => {
+                if (list.length === 0) return '';
+                let head = isMatured 
+                    ? `<thead><tr><th>S.No</th><th>A/C No</th><th>Year</th><th>INS</th><th>Amount</th></tr></thead>`
+                    : `<thead><tr><th>S.No</th><th>A/C No</th><th>INS</th><th>Amount</th></tr></thead>`;
+                let body = list.map((acc, idx) => {
+                    return isMatured
+                        ? `<tr><td>${startIndex + idx + 1}</td><td class="acc-col">${acc.accountNumber}</td><td>${acc.maturedYear}</td><td>${acc.ins}</td><td class="amt-col">${formatINR(acc.amount)}</td></tr>`
+                        : `<tr><td>${startIndex + idx + 1}</td><td class="acc-col">${acc.accountNumber}</td><td>${acc.ins}</td><td class="amt-col">${formatINR(acc.amount)}</td></tr>`;
+                }).join('');
+                return `<table>${head}<tbody>${body}</tbody></table>`;
+            };
+
+            return makeTable(leftList, 0) + makeTable(rightList, mid);
+        }
         
-        // --- 2. MY ACCOUNTS REPORT (Filtered by Selected Month) ---
+        // --- 2. MY ACCOUNTS REPORT (2-Col 1-Page Print + Grand Total + Rs. Commas) ---
         function fetchMyAssignReport() {
             const selectedMonth = getSelectedMonth();
+            const monthNumLabel = formatMonthNumeric(selectedMonth);
             const btn = document.getElementById('searchReportBtn');
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-            document.title = `${currentExec.toUpperCase()} - ASSIGN ACCOUNTS (${formatMonthLabel(selectedMonth)})`;
+            document.title = `${currentExec.toUpperCase()} - ASSIGN ACCOUNTS (${monthNumLabel})`;
 
             db.ref('assigned_accounts').once('value').then((snapshot) => {
                 const data = snapshot.val();
@@ -571,47 +710,73 @@
                     }
                 }
 
+                const regSec = document.getElementById('arRegularSection');
+                const matSec = document.getElementById('arMaturedSection');
+
                 if(regularAccounts.length > 0) {
-                    document.getElementById('arRegularSection').style.display = 'block';
+                    regSec.style.display = 'block';
+                    document.getElementById('arPrintMonthReg').innerText = monthNumLabel;
                     document.getElementById('arRegAssign').innerText = rAs;
                     document.getElementById('arRegComp').innerText = rCo;
                     document.getElementById('arRegBal').innerText = (rAs - rCo);
 
                     let rHtml = ''; let rSummaryData = {};
+                    let rGrandCount = 0, rGrandAmt = 0;
+
                     regularAccounts.forEach((acc, i) => {
-                        rHtml += `<tr><td>${i+1}</td><td>${acc.accountNumber}</td><td>${acc.ins}</td><td>₹ ${acc.amount}</td><td class="hide-print">${acc.date}</td></tr>`;
+                        let amtVal = parseFloat(acc.amount) || 0;
+                        rHtml += `<tr><td>${i+1}</td><td>${acc.accountNumber}</td><td>${acc.ins}</td><td>Rs. ${formatINR(amtVal)}</td><td>${acc.date}</td></tr>`;
                         let insKey = acc.ins + " INS";
                         if(!rSummaryData[insKey]) rSummaryData[insKey] = { count: 0, amount: 0 };
                         rSummaryData[insKey].count += 1;
-                        rSummaryData[insKey].amount += parseFloat(acc.amount) || 0;
+                        rSummaryData[insKey].amount += amtVal;
+                        rGrandCount += 1;
+                        rGrandAmt += amtVal;
                     });
                     document.getElementById('arRegTableBody').innerHTML = rHtml;
+                    document.getElementById('arRegPrintGrid').innerHTML = buildTwoColPrintTables(regularAccounts, false);
 
                     let rSumHtml = '';
-                    for(let ins in rSummaryData) rSumHtml += `<tr><td>${ins}</td><td>${rSummaryData[ins].count}</td><td style="font-weight:bold;">${toPoints(rSummaryData[ins].amount)}</td></tr>`;
+                    Object.keys(rSummaryData).sort(sortInsKeys).forEach(ins => {
+                        rSumHtml += `<tr><td>${ins}</td><td>${rSummaryData[ins].count}</td><td style="font-weight:bold;">${toPoints(rSummaryData[ins].amount)}</td></tr>`;
+                    });
+                    rSumHtml += `<tr class="grand-total-row"><td>GRAND TOTAL</td><td>${rGrandCount}</td><td>${toPoints(rGrandAmt)}</td></tr>`;
                     document.getElementById('arRegSummaryBody').innerHTML = rSumHtml;
-                } else { document.getElementById('arRegularSection').style.display = 'none'; }
+                } else { regSec.style.display = 'none'; }
 
                 if(maturedAccounts.length > 0) {
-                    document.getElementById('arMaturedSection').style.display = 'block';
+                    matSec.style.display = 'block';
+                    if (regularAccounts.length > 0) matSec.classList.add('page-break');
+                    else matSec.classList.remove('page-break');
+
+                    document.getElementById('arPrintMonthMat').innerText = monthNumLabel;
                     document.getElementById('arMatAssign').innerText = mAs;
                     document.getElementById('arMatComp').innerText = mCo;
                     document.getElementById('arMatBal').innerText = (mAs - mCo);
 
-                    let mHtml = ''; let mSummaryData = {}; 
+                    let mHtml = ''; let mSummaryData = {};
+                    let mGrandCount = 0, mGrandAmt = 0;
+
                     maturedAccounts.forEach((acc, i) => {
-                        mHtml += `<tr><td>${i+1}</td><td>${acc.accountNumber}</td><td>${acc.maturedYear}</td><td>${acc.ins}</td><td>₹ ${acc.amount}</td><td class="hide-print">${acc.date}</td></tr>`;
+                        let amtVal = parseFloat(acc.amount) || 0;
+                        mHtml += `<tr><td>${i+1}</td><td>${acc.accountNumber}</td><td>${acc.maturedYear}</td><td>${acc.ins}</td><td>Rs. ${formatINR(amtVal)}</td><td>${acc.date}</td></tr>`;
                         let yearKey = acc.maturedYear;
                         if(!mSummaryData[yearKey]) mSummaryData[yearKey] = { count: 0, amount: 0 };
                         mSummaryData[yearKey].count += 1;
-                        mSummaryData[yearKey].amount += parseFloat(acc.amount) || 0;
+                        mSummaryData[yearKey].amount += amtVal;
+                        mGrandCount += 1;
+                        mGrandAmt += amtVal;
                     });
                     document.getElementById('arMatTableBody').innerHTML = mHtml;
+                    document.getElementById('arMatPrintGrid').innerHTML = buildTwoColPrintTables(maturedAccounts, true);
 
                     let mSumHtml = '';
-                    for(let yr in mSummaryData) mSumHtml += `<tr><td>${yr}</td><td>${mSummaryData[yr].count}</td><td style="font-weight:bold; color:#f6d365;">${toPoints(mSummaryData[yr].amount)}</td></tr>`;
+                    Object.keys(mSummaryData).sort().forEach(yr => {
+                        mSumHtml += `<tr><td>${yr}</td><td>${mSummaryData[yr].count}</td><td style="font-weight:bold; color:#f6d365;">${toPoints(mSummaryData[yr].amount)}</td></tr>`;
+                    });
+                    mSumHtml += `<tr class="grand-total-row"><td>GRAND TOTAL</td><td>${mGrandCount}</td><td>${toPoints(mGrandAmt)}</td></tr>`;
                     document.getElementById('arMatSummaryBody').innerHTML = mSumHtml;
-                } else { document.getElementById('arMaturedSection').style.display = 'none'; }
+                } else { matSec.style.display = 'none'; }
 
                 if(regularAccounts.length > 0 || maturedAccounts.length > 0) document.getElementById('printReportBtn').style.display = 'block';
                 else { document.getElementById('printReportBtn').style.display = 'none'; alert(`No accounts assigned for ${formatMonthLabel(selectedMonth)}.`); }
@@ -620,15 +785,16 @@
             });
         }
 
-        function formatDate(dStr) { if(!dStr)return""; let p = dStr.split('-'); return `${p[2]}-${p[1]}-${p[0]}`; }
+        function formatDate(dStr) { if(!dStr) return ""; let p = dStr.split('-'); return `${p[2]}-${p[1]}-${p[0]}`; }
 
-        // --- 3. PERFORMANCE REPORT (Filtered by Selected Month + Date Range) ---
+        // --- 3. PERFORMANCE REPORT (Single-Page Print + Separate Regular & Matured WhatsApp Summary) ---
         function fetchPerformance() {
             const selectedMonth = getSelectedMonth();
+            const monthNumLabel = formatMonthNumeric(selectedMonth);
             const fDate = document.getElementById('fromDate').value; const tDate = document.getElementById('toDate').value;
             const btn = document.getElementById('searchPerfBtn'); btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
             
-            document.title = `${currentExec.toUpperCase()} - PERFORMANCE REPORT`;
+            document.title = `${currentExec.toUpperCase()} - PERFORMANCE REPORT (${monthNumLabel})`;
 
             db.ref('assigned_accounts').once('value').then((snapshot) => {
                 const data = snapshot.val();
@@ -636,8 +802,11 @@
                 let rAs = 0, rTotalComp = 0, rPending = 0; 
                 let mAs = 0, mTotalComp = 0, mPending = 0;
                 
-                let rTodayCo = 0, rL = 0, rP = 0, rQ = 0, rO = 0, rS = 0; let rHtml = '';
-                let mTodayCo = 0, mL = 0, mP = 0, mQ = 0, mO = 0, mS = 0; let mHtml = '';
+                let rL = 0, rP = 0, rQ = 0, rO = 0, rS = 0;
+                let mL = 0, mP = 0, mQ = 0, mO = 0, mS = 0;
+
+                let dailyRows = [];
+                let totalCollectedAmt = 0;
 
                 let lockItems = [], pcrItems = [], qrItems = [], opItems = [], seizeItems = [];
                 let lockAmt = 0, pcrAmt = 0, qrAmt = 0, opAmt = 0;
@@ -659,25 +828,31 @@
 
                             if(i.updatedDate >= fDate && i.updatedDate <= tDate && i.status && i.status !== "Pending") {
                                 let dAmt = parseFloat(i.collectedAmount) || 0;
-                                let typeStr = i.type === 'REGULAR' ? 'Regular' : 'Matured';
+                                totalCollectedAmt += dAmt;
+                                let typeLabel = i.type === 'REGULAR' ? 'REGULAR' : `MATURED (${i.maturedYear})`;
+                                let shortType = i.type === 'REGULAR' ? 'Regular' : 'Matured';
+
+                                dailyRows.push({
+                                    type: typeLabel,
+                                    accNo: i.accountNumber,
+                                    ins: i.ins,
+                                    status: i.status,
+                                    amt: dAmt
+                                });
 
                                 if(i.type === 'REGULAR') {
-                                    rTodayCo++; 
-                                    if(i.status==='LOCK') { rL++; lockItems.push(`• ${i.accountNumber} - ₹${dAmt} (${typeStr})`); lockAmt+=dAmt; }
-                                    else if(i.status==='PCR') { rP++; pcrItems.push(`• ${i.accountNumber} - ₹${dAmt} (${typeStr})`); pcrAmt+=dAmt; }
-                                    else if(i.status==='QR') { rQ++; qrItems.push(`• ${i.accountNumber} - ₹${dAmt} (${typeStr})`); qrAmt+=dAmt; }
-                                    else if(i.status==='OP') { rO++; opItems.push(`• ${i.accountNumber} - ₹${dAmt} (${typeStr})`); opAmt+=dAmt; }
-                                    else if(i.status==='SEIZING') { rS++; seizeItems.push(`• ${i.accountNumber} (${typeStr})`); }
-                                    rHtml += `<tr><td>${rTodayCo}</td><td>REGULAR</td><td>${i.accountNumber}</td><td>${i.ins}</td><td><span class="status-badge">${i.status}</span></td><td>₹ ${dAmt}</td></tr>`;
+                                    if(i.status==='LOCK') { rL++; lockItems.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${shortType})`); lockAmt += dAmt; }
+                                    else if(i.status==='PCR') { rP++; pcrItems.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${shortType})`); pcrAmt += dAmt; }
+                                    else if(i.status==='QR') { rQ++; qrItems.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${shortType})`); qrAmt += dAmt; }
+                                    else if(i.status==='OP') { rO++; opItems.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${shortType})`); opAmt += dAmt; }
+                                    else if(i.status==='SEIZING') { rS++; seizeItems.push(`• ${i.accountNumber} (${shortType})`); }
                                 } 
                                 else if (i.type === 'MATURED') {
-                                    mTodayCo++; 
-                                    if(i.status==='LOCK') { mL++; lockItems.push(`• ${i.accountNumber} - ₹${dAmt} (${typeStr})`); lockAmt+=dAmt; }
-                                    else if(i.status==='PCR') { mP++; pcrItems.push(`• ${i.accountNumber} - ₹${dAmt} (${typeStr})`); pcrAmt+=dAmt; }
-                                    else if(i.status==='QR') { mQ++; qrItems.push(`• ${i.accountNumber} - ₹${dAmt} (${typeStr})`); qrAmt+=dAmt; }
-                                    else if(i.status==='OP') { mO++; opItems.push(`• ${i.accountNumber} - ₹${dAmt} (${typeStr})`); opAmt+=dAmt; }
-                                    else if(i.status==='SEIZING') { mS++; seizeItems.push(`• ${i.accountNumber} (${typeStr})`); }
-                                    mHtml += `<tr><td>${mTodayCo}</td><td>MATURED (${i.maturedYear})</td><td>${i.accountNumber}</td><td>${i.ins}</td><td><span class="status-badge">${i.status}</span></td><td>₹ ${dAmt}</td></tr>`;
+                                    if(i.status==='LOCK') { mL++; lockItems.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${shortType})`); lockAmt += dAmt; }
+                                    else if(i.status==='PCR') { mP++; pcrItems.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${shortType})`); pcrAmt += dAmt; }
+                                    else if(i.status==='QR') { mQ++; qrItems.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${shortType})`); qrAmt += dAmt; }
+                                    else if(i.status==='OP') { mO++; opItems.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${shortType})`); opAmt += dAmt; }
+                                    else if(i.status==='SEIZING') { mS++; seizeItems.push(`• ${i.accountNumber} (${shortType})`); }
                                 }
                             }
                         }
@@ -685,54 +860,82 @@
                 }
 
                 let dRange = (fDate === tDate) ? formatDate(fDate) : `${formatDate(fDate)} to ${formatDate(tDate)}`;
+                document.getElementById('printMonthPerf').innerText = monthNumLabel;
                 document.getElementById('printDateRangePerf').innerText = dRange;
 
+                // Regular Cards
                 document.getElementById('perfRAssign').innerText = rAs; 
                 document.getElementById('rComp').innerText = rTotalComp; 
                 document.getElementById('perfRBal').innerText = rPending;
                 document.getElementById('rLock').innerText = rL; document.getElementById('rPcr').innerText = rP; document.getElementById('rQr').innerText = rQ; document.getElementById('rOp').innerText = rO; document.getElementById('rSeize').innerText = rS;
-                document.getElementById('regTableBody').innerHTML = rHtml;
-                document.getElementById('perfRegularSection').style.display = (rAs > 0 || rTodayCo > 0) ? 'block' : 'none';
+                document.getElementById('perfRegularCardsBlock').style.display = (rAs > 0) ? 'block' : 'none';
 
+                // Matured Cards
                 document.getElementById('perfMAssign').innerText = mAs; 
                 document.getElementById('mComp').innerText = mTotalComp; 
                 document.getElementById('perfMBal').innerText = mPending;
                 document.getElementById('mLock').innerText = mL; document.getElementById('mPcr').innerText = mP; document.getElementById('mQr').innerText = mQ; document.getElementById('mOp').innerText = mO; document.getElementById('mSeize').innerText = mS;
-                document.getElementById('matTableBody').innerHTML = mHtml;
-                document.getElementById('perfMaturedSection').style.display = (mAs > 0 || mTodayCo > 0) ? 'block' : 'none';
+                document.getElementById('perfMaturedCardsBlock').style.display = (mAs > 0) ? 'block' : 'none';
 
-                if((rAs > 0 || rTodayCo > 0) || (mAs > 0 || mTodayCo > 0)) { 
+                // Combined Daily Collected Accounts Table
+                const tbody = document.getElementById('perfDailyTableBody');
+                if (dailyRows.length > 0) {
+                    let html = '';
+                    dailyRows.forEach((row, idx) => {
+                        html += `<tr>
+                            <td>${idx + 1}</td>
+                            <td>${row.type}</td>
+                            <td>${row.accNo}</td>
+                            <td>${row.ins}</td>
+                            <td><span class="status-badge">${row.status}</span></td>
+                            <td>Rs. ${formatINR(row.amt)}</td>
+                        </tr>`;
+                    });
+                    html += `<tr class="total-row">
+                        <td colspan="5" style="text-align:right;">TOTAL COLLECTED (${dailyRows.length} A/C)</td>
+                        <td>Rs. ${formatINR(totalCollectedAmt)}</td>
+                    </tr>`;
+                    tbody.innerHTML = html;
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" class="no-data">No collections recorded for ${dRange}.</td></tr>`;
+                }
+
+                if(rAs > 0 || mAs > 0) { 
                     document.getElementById('perfReportContainer').style.display = 'block'; 
                     document.getElementById('printPerfBtn').style.display = 'block'; 
                     document.getElementById('copyPerfBtn').style.display = 'block'; 
 
-                    let waText = `🏢 *SRI VISHNU PRIYA FINANCE*\n`;
-                    waText += `📅 *Date:* ${dRange}\n`;
+                    // Separate Regular & Matured Summary in WhatsApp Copy
+                    let waText = `📅 *Date:* ${dRange}\n`;
+                    waText += `🏢 *Branch:* ${currentBranch.toUpperCase()}\n`;
                     waText += `👤 *Executive:* ${currentExec.toUpperCase()}\n\n`;
 
-                    waText += `📊 *--- DAILY SUMMARY ---* 📊\n`;
-                    waText += `Assigned: ${rAs + mAs} | Completed: ${rTotalComp + mTotalComp} | Balance: ${rPending + mPending}\n\n`;
+                    waText += `📊 *--- ACCOUNT SUMMARY (${monthNumLabel}) ---*\n`;
+                    waText += `*REGULAR:* Assigned: ${rAs} | Completed: ${rTotalComp} | Remaining: ${rPending}\n`;
+                    waText += `*MATURED:* Assigned: ${mAs} | Completed: ${mTotalComp} | Remaining: ${mPending}\n\n`;
 
+                    waText += `📌 *--- TODAY'S WORK ---*\n`;
                     waText += `LOCK: ${rL + mL} | PCR: ${rP + mP}\n`;
-                    waText += `QR: ${rQ + mQ} | OTHERS: ${rO + mO}\n`;
+                    waText += `QR: ${rQ + mQ} | OP: ${rO + mO}\n`;
                     waText += `SEIZING: ${rS + mS}\n\n`;
-
-                    waText += `📝 *--- COLLECTION DETAILS ---* 📝\n\n`;
 
                     const buildSec = (title, arr, tAmt, isSz) => {
                         if(arr.length === 0) return '';
                         let txt = `*${title}:*\n`;
                         arr.forEach(a => txt += `${a}\n`);
                         if(isSz) txt += `_(Total: ${arr.length} Accounts)_\n\n`;
-                        else txt += `_(Total: ₹${tAmt})_\n\n`;
+                        else txt += `_(Total: Rs.${formatINR(tAmt)})_\n\n`;
                         return txt;
                     };
 
-                    waText += buildSec('1. LOCK AMOUNT', lockItems, lockAmt, false);
-                    waText += buildSec('2. PCR', pcrItems, pcrAmt, false);
-                    waText += buildSec('3. QR', qrItems, qrAmt, false);
-                    waText += buildSec('4. OFFICE / OTHERS', opItems, opAmt, false);
-                    waText += buildSec('5. SEIZING', seizeItems, 0, true);
+                    if (dailyRows.length > 0) {
+                        waText += `📝 *--- COLLECTION DETAILS ---*\n\n`;
+                        waText += buildSec('1. LOCK AMOUNT', lockItems, lockAmt, false);
+                        waText += buildSec('2. PCR', pcrItems, pcrAmt, false);
+                        waText += buildSec('3. QR', qrItems, qrAmt, false);
+                        waText += buildSec('4. OFFICE / OTHERS', opItems, opAmt, false);
+                        waText += buildSec('5. SEIZING', seizeItems, 0, true);
+                    }
 
                     whatsappReportString = waText.trim();
                 } 
