@@ -3,14 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Portal - Sri Vishnu Priya</title>
+    <title>Sri Vishnu Priya Finance - Employee App</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
+    <!-- FIREBASE DIRECT SCRIPTS -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 
-    <style id="dynamicPageStyle"></style>
+    <!-- PDF.JS FOR SOFTWARE PDF EXTRACTION -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
         body {
@@ -18,13 +21,14 @@
             min-height: 100vh; color: white;
             display: flex; flex-direction: column; align-items: center; padding: 20px 15px;
         }
-        .circle { position: fixed; border-radius: 50%; background: linear-gradient(135deg, #00d2ff, #3a7bd5); filter: blur(80px); z-index: 0; }
-        .circle1 { width: 250px; height: 250px; top: -50px; left: -50px; opacity: 0.4; }
-        .circle2 { width: 300px; height: 300px; bottom: -100px; right: -50px; opacity: 0.3; }
+        .circle { position: fixed; border-radius: 50%; background: linear-gradient(135deg, #00d2ff, #3a7bd5); filter: blur(80px); z-index: 0; pointer-events: none; }
+        .circle1 { width: 260px; height: 260px; top: -50px; left: -50px; opacity: 0.4; }
+        .circle2 { width: 320px; height: 320px; bottom: -100px; right: -50px; opacity: 0.3; }
 
-        .container { position: relative; z-index: 1; width: 100%; max-width: 1120px; display: flex; flex-direction: column; gap: 18px; }
-        .panel-view { display: none; width: 100%; }
-        .panel-view.active-panel { display: block; }
+        .app-view { display: none; position: relative; z-index: 1; width: 100%; max-width: 980px; flex-direction: column; gap: 18px; }
+        .app-view.active { display: flex; }
+        .app-view.narrow { max-width: 440px; margin-top: 30px; }
+        .app-view.medium { max-width: 820px; }
 
         .glass-panel {
             background: rgba(255, 255, 255, 0.06);
@@ -33,23 +37,35 @@
             padding: 24px 20px; border-radius: 20px;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
         }
-        .narrow-panel { max-width: 460px; margin: 30px auto; }
-        .mid-panel { max-width: 780px; margin: 0 auto; }
 
-        .header { text-align: center; margin-bottom: 22px; }
-        .header h2 { font-size: 22px; font-weight: 600; color: #00d2ff; }
-        .header p { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 4px; }
+        .page-header {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px;
+            margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;
+        }
+        .page-header-left { display: flex; align-items: center; }
+        .back-icon { font-size: 20px; color: #00d2ff; cursor: pointer; margin-right: 14px; transition: 0.3s; }
+        .back-icon:hover { transform: translateX(-4px); }
+        .page-header h3 { font-size: 18px; font-weight: 600; }
+        .active-badge {
+            font-size: 11px; font-weight: 600;
+            background: rgba(0, 210, 255, 0.15); color: #00d2ff;
+            padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(0, 210, 255, 0.3);
+        }
 
-        .input-group { margin-bottom: 15px; display: flex; flex-direction: column; gap: 6px; }
+        /* Common Inputs & Buttons */
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 14px; }
+        .input-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+        .form-row .input-group { margin-bottom: 0; }
         .input-group label { font-size: 11.5px; color: rgba(255,255,255,0.75); font-weight: 500; text-transform: uppercase; }
         .input-group input, .input-group select {
-            width: 100%; padding: 11px 13px;
+            width: 100%; padding: 10px 12px;
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 9px; color: #fff; outline: none; font-size: 14px;
         }
         .input-group select {
-            cursor: pointer; appearance: none;
+            cursor: pointer; appearance: none; -webkit-appearance: none;
             background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
             background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
         }
@@ -60,256 +76,186 @@
             width: 100%; padding: 12px;
             background: linear-gradient(135deg, #00d2ff, #3a7bd5);
             border: none; border-radius: 10px; color: #fff;
-            font-size: 14.5px; font-weight: 600; cursor: pointer;
-            transition: 0.3s; box-shadow: 0 5px 15px rgba(0, 210, 255, 0.22);
+            font-size: 14.5px; font-weight: 600; cursor: pointer; transition: 0.3s;
         }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 210, 255, 0.35); }
-        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
-        .btn-save, .add-btn { background: linear-gradient(135deg, #2ed573, #27ae60); }
-        .print-btn { background: linear-gradient(135deg, #f6d365, #fda085); display: none; }
-        .copy-btn { background: linear-gradient(135deg, #25D366, #128C7E); display: none; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 210, 255, 0.3); }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
 
-        .top-nav {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 14px;
+        .btn-save {
+            width: 100%; padding: 13px; margin-top: 16px;
+            background: linear-gradient(135deg, #2ed573, #27ae60);
+            border: none; border-radius: 10px; color: #fff;
+            font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.3s;
         }
-        .user-info h3 { font-size: 17px; color: #fff; font-weight: 600; }
-        .user-info p { font-size: 12px; color: #00d2ff; margin-top: 2px; }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46, 213, 115, 0.35); }
+        .btn-save:disabled { background: #555; cursor: not-allowed; transform: none; }
+
         .logout-btn {
-            background: rgba(255, 107, 107, 0.12); color: #ff6b6b;
-            border: 1px solid rgba(255, 107, 107, 0.35);
-            padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
-            cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 6px;
+            background: rgba(255, 107, 107, 0.12); border: 1px solid rgba(255, 107, 107, 0.35);
+            color: #ff6b6b; padding: 8px 16px; border-radius: 25px;
+            cursor: pointer; font-weight: 600; font-size: 13px; transition: 0.3s;
         }
         .logout-btn:hover { background: #ff6b6b; color: #fff; }
 
-        .month-filter-box {
-            background: rgba(0, 210, 255, 0.08); border: 1px solid rgba(0, 210, 255, 0.25);
-            padding: 14px; border-radius: 12px; margin-bottom: 20px;
-        }
-        .month-filter-box label { color: #00d2ff; font-weight: 600; }
-
-        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        /* ================= DASHBOARD GRID ================= */
+        .dash-welcome { margin-bottom: 6px; font-size: 19px; font-weight: 700; color: #fff; }
+        .dash-sub { font-size: 12.5px; color: rgba(255,255,255,0.7); }
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 6px; }
         .option-card {
             background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 24px 12px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.3s;
+            padding: 28px 18px; border-radius: 18px; text-align: center;
+            cursor: pointer; transition: 0.3s;
         }
-        .option-card:hover { transform: translateY(-4px); background: rgba(255, 255, 255, 0.1); border-color: rgba(0, 210, 255, 0.4); }
-        .option-card i { font-size: 28px; color: #00d2ff; margin-bottom: 12px; }
-        .option-card h3 { font-size: 12.5px; color: #fff; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
-        .option-card.full-span { grid-column: span 2; }
+        .option-card:hover { transform: translateY(-6px); background: rgba(255, 255, 255, 0.1); border-color: #00d2ff; box-shadow: 0 12px 28px rgba(0, 210, 255, 0.2); }
+        .option-icon { font-size: 32px; margin-bottom: 12px; color: #00d2ff; }
+        .option-card h4 { font-size: 15px; font-weight: 600; color: #fff; }
 
-        .page-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;
+        /* ================= REPORT ENTRY STYLES ================= */
+        .filter-tabs {
+            display: none; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            margin-bottom: 15px; background: rgba(0, 0, 0, 0.25); padding: 5px;
+            border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
         }
-        .page-header-left { display: flex; align-items: center; }
-        .back-icon { font-size: 20px; color: #00d2ff; cursor: pointer; margin-right: 14px; transition: 0.3s; }
-        .back-icon:hover { transform: translateX(-4px); }
-        .page-header h3 { font-size: 18px; font-weight: 600; }
-        .active-month-badge {
-            font-size: 11px; font-weight: 600;
-            background: rgba(0, 210, 255, 0.15); color: #00d2ff;
-            padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(0, 210, 255, 0.3);
+        .tab-btn {
+            padding: 9px 6px; border: none; border-radius: 8px; background: transparent;
+            color: rgba(255, 255, 255, 0.72); font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.25s;
         }
+        .tab-btn.active { background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: #fff; }
+        .tab-btn.active-mat { background: linear-gradient(135deg, #f6d365, #fda085); color: #1a202c; }
 
-        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
-        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-        .btn-group .btn-primary { flex: 1; min-width: 120px; }
-
-        /* No Permission Box */
-        .no-perm-box {
-            text-align: center; padding: 38px 18px;
-            background: rgba(255, 107, 107, 0.08); border: 1px solid rgba(255, 107, 107, 0.3); border-radius: 14px;
-        }
-        .no-perm-box i { font-size: 42px; color: #ff6b6b; margin-bottom: 14px; }
-        .no-perm-box h4 { font-size: 17px; color: #ff6b6b; margin-bottom: 6px; font-weight: 600; }
-        .no-perm-box p { font-size: 13px; color: rgba(255,255,255,0.75); }
-
-        /* Report Entry Cards */
         .search-box { position: relative; margin-bottom: 18px; }
         .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,0.55); }
         .search-box input {
-            width: 100%; padding: 11px 14px 11px 42px;
-            background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 10px; color: #fff; font-size: 14px; outline: none;
+            width: 100%; padding: 11px 14px 11px 42px; background: rgba(0,0,0,0.22);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; color: #fff; font-size: 14px; outline: none;
         }
+        .search-box input:focus { border-color: #00d2ff; }
+
         .account-card {
             background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.1);
             border-radius: 14px; padding: 16px; margin-bottom: 14px;
         }
-        .card-header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.12); padding-bottom: 8px;
-        }
-        .acc-no { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.12); padding-bottom: 8px; }
+        .acc-no { font-size: 17px; font-weight: 700; color: #fff; }
         .acc-type { font-size: 11px; font-weight: 600; background: rgba(0, 210, 255, 0.15); color: #00d2ff; padding: 3px 9px; border-radius: 6px; }
         .acc-type.matured { background: rgba(246, 211, 101, 0.15); color: #f6d365; }
         .acc-details { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; font-size: 13px; color: rgba(255,255,255,0.8); }
         .acc-details span { font-weight: 600; color: #fff; }
+
+        .new-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+        .info-pill { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 8px; padding: 7px 10px; display: flex; flex-direction: column; gap: 2px; }
+        .info-pill small { font-size: 10px; color: rgba(255, 255, 255, 0.6); text-transform: uppercase; }
+        .info-pill strong { font-size: 13px; color: #fff; font-weight: 600; }
+        .info-pill.highlight strong { color: #00d2ff; }
+        .info-pill.amt-box strong { color: #2ed573; }
+
         .action-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
         .action-row select, .action-row input {
-            flex: 1; min-width: 100px; padding: 10px;
-            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 8px; color: #fff; font-size: 13px; outline: none;
+            flex: 1; min-width: 100px; padding: 10px; background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: #fff; font-size: 13px; outline: none;
         }
         .action-row select option { background: #1f363d; color: #fff; }
-        .seize-note {
-            display: none; font-size: 11.5px; color: #f6d365; margin-bottom: 10px; padding: 6px 10px;
-            background: rgba(246, 211, 101, 0.1); border-radius: 6px; border: 1px dashed rgba(246, 211, 101, 0.35);
-        }
-        .btn-update {
-            width: 100%; padding: 11px; background: linear-gradient(135deg, #2ed573, #27ae60);
-            border: none; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
-        }
+        .seize-note { display: none; font-size: 11.5px; color: #f6d365; margin-bottom: 10px; padding: 6px 10px; background: rgba(246, 211, 101, 0.1); border-radius: 6px; border: 1px dashed rgba(246, 211, 101, 0.35); }
+        .btn-update { width: 100%; padding: 11px; background: linear-gradient(135deg, #2ed573, #27ae60); border: none; border-radius: 8px; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .no-data { text-align: center; color: rgba(255,255,255,0.55); padding: 30px 10px; font-size: 14px; }
 
-        /* Common Tables & Cards */
-        .cards-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 14px; }
-        .ar-cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
-        .stat-card { background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 10px 6px; text-align: center; }
-        .stat-card h4 { font-size: 10px; color: rgba(255,255,255,0.65); text-transform: uppercase; margin-bottom: 4px; }
-        .stat-card h2 { font-size: 18px; font-weight: 600; color: #fff; }
-        .card-assigned h2 { color: #00d2ff; } .card-completed h2 { color: #2ed573; } .card-balance h2 { color: #ff6b6b; }
-        .card-lock h2, .card-pcr h2, .card-qr h2, .card-op h2, .card-seizing h2 { color: #f6d365; }
+        /* ================= ASSIGN ACCOUNTS STYLES ================= */
+        .mode-switcher { display: flex; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; padding: 4px; gap: 6px; }
+        .mode-btn { padding: 7px 14px; border: none; border-radius: 7px; background: transparent; color: rgba(255, 255, 255, 0.7); font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .mode-btn.active { background: linear-gradient(135deg, #00d2ff, #3a7bd5); color: #fff; }
+        .no-perm-box { text-align: center; padding: 38px 18px; background: rgba(255, 107, 107, 0.08); border: 1px solid rgba(255, 107, 107, 0.3); border-radius: 14px; }
+        .no-perm-box i { font-size: 42px; color: #ff6b6b; margin-bottom: 12px; }
+        .no-perm-box h4 { font-size: 17px; color: #ff6b6b; margin-bottom: 6px; }
+        .pdf-upload-box { border: 2px dashed rgba(0, 210, 255, 0.45); background: rgba(0, 210, 255, 0.06); border-radius: 12px; padding: 18px; text-align: center; margin-bottom: 14px; cursor: pointer; }
+        .pdf-upload-box i { font-size: 28px; color: #00d2ff; margin-bottom: 6px; }
+        .summary-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .sum-pill { background: rgba(0, 210, 255, 0.12); border: 1px solid rgba(0, 210, 255, 0.3); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; color: #00d2ff; }
+        .sum-pill.matured { background: rgba(246, 211, 101, 0.12); border-color: rgba(246, 211, 101, 0.35); color: #f6d365; }
+        .sum-pill.skipped { background: rgba(255, 107, 107, 0.12); border-color: rgba(255, 107, 107, 0.35); color: #ff6b6b; }
+        .table-container { overflow-x: auto; margin-top: 10px; background: rgba(0,0,0,0.18); border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+        th, td { padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+        th { font-size: 11px; color: rgba(255,255,255,0.75); text-transform: uppercase; background: rgba(255, 255, 255, 0.07); }
+        td input, td select { width: 100%; padding: 7px 9px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; color: #fff; font-size: 12.5px; }
+        td select option { background: #1f363d; color: #fff; }
+        td input[readonly] { background: transparent; border: none; font-weight: bold; width: 55px; padding: 0; }
+        .del-row-btn { background: rgba(255, 107, 107, 0.2); color: #ff6b6b; border: 1px solid rgba(255, 107, 107, 0.4); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
 
-        .table-container { overflow-x: auto; background: rgba(0,0,0,0.14); border-radius: 10px; margin-bottom: 16px; }
-        .dark-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
-        .dark-table th, .dark-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
-        .dark-table th { font-size: 11px; color: rgba(255,255,255,0.75); text-transform: uppercase; background: rgba(255,255,255,0.08); }
-        .dark-table td { font-size: 12.5px; }
-        .dark-table td input {
-            width: 100%; min-width: 100px; padding: 8px 10px;
-            background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 6px; color: #fff; font-size: 13.5px; outline: none;
-        }
-        .dark-table td input[readonly] { background: transparent; border: none; font-weight: 600; min-width: 50px; padding: 0; }
+        /* ================= MONTH CAMP SHEET STYLES ================= */
+        .holiday-box { background: rgba(0, 0, 0, 0.2); border: 1px dashed rgba(0, 210, 255, 0.35); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+        .holiday-row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
+        .holiday-row .input-group { flex: 1; min-width: 180px; margin-bottom: 0; }
+        .btn-add-holiday { padding: 10px 16px; height: 42px; background: rgba(255, 107, 107, 0.2); border: 1px solid rgba(255, 107, 107, 0.5); color: #ff6b6b; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .holiday-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .holiday-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 107, 107, 0.16); border: 1px solid rgba(255, 107, 107, 0.4); color: #ffb8b8; padding: 4px 10px; border-radius: 20px; font-size: 12px; }
+        .holiday-chip i { cursor: pointer; color: #ff6b6b; }
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-group .btn-primary { flex: 1; min-width: 140px; }
+        .print-btn { background: linear-gradient(135deg, #f6d365, #fda085); display: none; }
+        .edit-tip { display: none; text-align: center; font-size: 12px; color: #f6d365; background: rgba(246, 211, 101, 0.1); border: 1px dashed rgba(246, 211, 101, 0.35); padding: 8px 12px; border-radius: 8px; }
 
-        .status-badge { padding: 3px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 600; background: rgba(255,255,255,0.12); }
-        .grand-total-row td, .total-row td { font-weight: 700; background: rgba(46, 213, 115, 0.14); color: #2ed573; border-top: 2px solid rgba(46, 213, 115, 0.35); }
-        .summary-title { font-size: 13.5px; color: #f6d365; font-weight: 600; margin: 14px 0 8px 0; text-transform: uppercase; }
-        .summary-table th { background: rgba(0, 210, 255, 0.15); color: #00d2ff; }
-        .section-title { font-size: 14.5px; font-weight: 600; margin: 14px 0 10px 0; color: #00d2ff; text-transform: uppercase; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 5px; }
-        .section-title.matured { color: #f6d365; }
-        .no-data { text-align: center; color: rgba(255,255,255,0.55); padding: 25px 10px; font-size: 13.5px; }
-        .report-section { display: none; }
-        .print-only, .print-header { display: none; }
-
-        /* ================= MONTH TARGET REPORT SHEET ================= */
-        #targetReportSheet {
+        #campSheet {
             display: none; background: #ffffff; color: #0f172a; border-radius: 10px;
-            padding: 20px 22px 18px 22px; box-shadow: 0 18px 40px rgba(0,0,0,0.3); width: 100%;
-            font-family: 'Segoe UI', Arial, sans-serif; margin-top: 16px;
+            padding: 20px 22px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); width: 100%; font-family: Arial, sans-serif;
         }
-        #targetReportSheet * { font-family: 'Segoe UI', Arial, sans-serif; }
-        .report-banner { display: flex; align-items: center; justify-content: space-between; background: #0f2c59; color: #fff; padding: 10px 16px; border-radius: 6px; margin-bottom: 14px; }
-        .banner-title { font-size: 15.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
-        .banner-month { font-size: 13.5px; font-weight: 700; background: #1d4e89; padding: 4px 14px; border-radius: 4px; }
-        .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-        .kpi-box { border: 1px solid #0f2c59; border-radius: 6px; overflow: hidden; background: #fff; }
-        .kpi-box-head { background: #0f2c59; color: #fff; text-align: center; font-size: 11px; font-weight: 700; padding: 5px 8px; text-transform: uppercase; }
-        .kpi-box-body { padding: 9px 10px; text-align: center; font-size: 13px; font-weight: 600; color: #0f172a; background: #f8fafc; font-variant-numeric: tabular-nums; }
-        .kpi-box-body span.sep { color: #94a3b8; margin: 0 8px; font-weight: 400; }
-        .kpi-box-body strong { color: #0f2c59; font-weight: 700; }
-        .thin-divider { height: 2px; background: #0f2c59; margin-bottom: 14px; opacity: 0.85; }
-        .table-scroll { width: 100%; overflow-x: auto; }
-        .report-table { width: 100%; border-collapse: collapse; border: 1.5px solid #0f2c59; }
-        .report-table thead th { background: #0f2c59; color: #fff; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 8px 6px; text-align: center; border: 1px solid #2b4c7e; line-height: 1.25; }
-        .report-table tbody td { font-size: 11.5px; font-weight: 500; color: #0f172a; padding: 7px 6px; text-align: center; border: 1px solid #cbd5e1; font-variant-numeric: tabular-nums; }
-        .report-table tbody td.name-col { text-align: left; font-weight: 700; padding-left: 10px; color: #0f2c59; }
-        .report-table tbody td.type-col { font-size: 10.5px; font-weight: 600; line-height: 1.25; }
-        .report-table tbody td.status-col { font-weight: 700; color: #0f2c59; }
-        .report-table tbody tr:nth-child(even) { background: #f8fafc; }
-        .report-table tbody tr.target-grand-row td { background: #dbeafe; color: #0f2c59; font-weight: 700; font-size: 11.5px; border-top: 2px solid #0f2c59; border-bottom: 1.5px solid #0f2c59; }
-        .footer-line { height: 4px; background: linear-gradient(90deg, #0f2c59 0%, #1d4e89 65%, #0f2c59 100%); border-radius: 2px; margin-top: 14px; }
+        #campSheet * { font-family: Arial, sans-serif; }
+        .sheet-banner { background: #dbeafe; color: #0f2c59; text-align: center; font-size: 20px; font-weight: 800; padding: 8px 12px; border-radius: 6px; text-transform: uppercase; margin-bottom: 8px; }
+        .sheet-subbar { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; color: #0f2c59; padding: 2px 4px 6px 4px; border-bottom: 2px solid #0f2c59; margin-bottom: 12px; text-transform: uppercase; }
+        .sheet-body { display: grid; grid-template-columns: 1fr 205px; gap: 14px; align-items: start; }
+        .days-columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 10px; align-items: start; }
+        .day-column { display: flex; flex-direction: column; gap: 10px; border-right: 1px solid #cbd5e1; padding-right: 10px; }
+        .day-column:last-child { border-right: none; padding-right: 0; }
+        .day-card { cursor: pointer; border-radius: 4px; }
+        .day-card:hover { background: #eff6ff; }
+        .day-card-date { background: #dbeafe; color: #0f2c59; font-size: 12px; font-weight: 800; text-align: center; padding: 3.5px 4px; border-radius: 3px; margin-bottom: 3px; }
+        .day-card.edited .day-card-date { background: #fef08a; color: #713f12; }
+        .day-line { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #0f172a; padding: 2px 4px; font-variant-numeric: tabular-nums; }
+        .day-total { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #0f2c59; padding: 3px 4px 2px 4px; margin-top: 2px; border-top: 1px solid #0f2c59; border-bottom: 1px dashed #64748b; font-variant-numeric: tabular-nums; }
+        .summary-col { border-left: 2px solid #0f2c59; padding-left: 12px; }
+        .summary-head { background: #0f2c59; color: #ffffff; text-align: center; font-size: 12px; font-weight: 800; padding: 6px; border-radius: 4px; margin-bottom: 8px; text-transform: uppercase; }
+        #summaryList { display: flex; flex-direction: column; gap: 3px; }
+        .summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #0f172a; padding: 2.5px 2px; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .simple-total-box { margin-top: 12px; text-align: center; border-top: 2px solid #0f2c59; border-bottom: 2px solid #0f2c59; padding: 7px 4px; font-size: 19px; font-weight: 800; color: #0f2c59; font-variant-numeric: tabular-nums; }
 
-        /* ================= OP & SEIZING INCENTIVES B&W SHEETS ================= */
-        .bw-sheet {
-            display: none; background: #ffffff; color: #000000; border-radius: 10px;
-            padding: 24px 22px 20px 22px; box-shadow: 0 18px 40px rgba(0,0,0,0.3);
-            width: 100%; font-family: Arial, 'Segoe UI', sans-serif; margin-top: 16px;
-        }
-        .bw-sheet * { font-family: Arial, 'Segoe UI', sans-serif; }
-        .op-title-row, .sz-title-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 14px; }
-        .triple-lines, .double-lines { flex: 1; display: flex; flex-direction: column; gap: 4px; }
-        .triple-lines span, .double-lines span { display: block; height: 2.5px; background: #000; width: 100%; }
-        .op-title-box { border: 2.5px solid #000; border-radius: 14px; padding: 6px 26px; font-size: 22px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; white-space: nowrap; color: #000; }
-        .sz-title-box { background: #e2e2e2; border: 2.5px solid #000; border-radius: 10px; padding: 6px 28px; font-size: 22px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; white-space: nowrap; color: #000; }
+        /* Edit Modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); z-index: 999; align-items: center; justify-content: center; padding: 15px; }
+        .modal-card { background: #1a2f38; border: 1px solid rgba(0, 210, 255, 0.35); border-radius: 16px; padding: 22px 20px; width: 100%; max-width: 360px; }
+        .modal-card h4 { font-size: 16px; color: #00d2ff; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 14px; }
+        .btn-cancel { flex: 1; padding: 10px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; color: #fff; font-weight: 600; cursor: pointer; }
+        .btn-save-edit { flex: 1; padding: 10px; background: linear-gradient(135deg, #2ed573, #27ae60); border: none; border-radius: 8px; color: #fff; font-weight: 600; cursor: pointer; }
 
-        .info-boxes-row { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; margin-bottom: 12px; }
-        .info-box { display: flex; align-items: stretch; border: 2px solid #000; border-radius: 7px; overflow: hidden; }
-        .info-label { background: #e2e2e2; color: #000; font-size: 14px; font-weight: 800; padding: 7px 12px; border-right: 2px solid #000; white-space: nowrap; display: flex; align-items: center; }
-        .info-val { background: #fff; color: #000; font-size: 14.5px; font-weight: 800; padding: 7px 14px; text-transform: uppercase; display: flex; align-items: center; flex: 1; }
-
-        .bw-table { width: 100%; border-collapse: collapse; border: 2px solid #000; }
-        .bw-table thead th { background: #e0e0e0; color: #000; font-size: 12px; font-weight: 800; text-transform: uppercase; text-align: center; padding: 8px 6px; border: 1.5px solid #000; line-height: 1.25; }
-        .bw-table tbody td { color: #000; font-size: 13px; font-weight: 700; text-align: center; padding: 6px; border: 1.5px solid #000; height: 32px; font-variant-numeric: tabular-nums; }
-        .sz-table tbody tr:nth-child(even) { background: #efefef; }
-        .tick-mark { font-size: 18px; font-weight: 900; color: #000; line-height: 1; }
-        .bottom-double-line { margin-top: 14px; display: flex; flex-direction: column; gap: 4px; }
-        .bottom-double-line span { display: block; height: 2.5px; background: #000; width: 100%; }
-
-        /* Extra Seizing Form */
-        .extra-form-box { margin-top: 14px; padding: 15px; background: rgba(0,0,0,0.22); border: 1px dashed rgba(0,210,255,0.35); border-radius: 12px; }
-        .extra-form-title { font-size: 12.5px; font-weight: 600; color: #00d2ff; text-transform: uppercase; margin-bottom: 10px; }
-        .extra-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 10px; align-items: end; }
-        .del-extra-btn { background: #ff4757; color: #fff; border: none; border-radius: 4px; padding: 2px 6px; font-size: 10px; cursor: pointer; margin-left: 6px; vertical-align: middle; }
-
-        @media (max-width: 720px) {
-            .cards-grid { grid-template-columns: repeat(4, 1fr); }
-            .kpi-row, .info-boxes-row { grid-template-columns: 1fr; }
-            .op-title-box, .sz-title-box { font-size: 15px; padding: 5px 14px; }
+        @media (max-width: 760px) {
+            .sheet-body { grid-template-columns: 1fr; }
+            .days-columns { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .day-column:nth-child(2n) { border-right: none; padding-right: 0; }
+            .summary-col { border-left: none; border-top: 2px solid #0f2c59; padding-left: 0; padding-top: 12px; }
         }
 
-        /* ================= PRINT STYLES (ALL REPORTS) ================= */
+        /* ================= FULL A4 PORTRAIT PRINT STYLES ================= */
         @media print {
+            @page { margin: 7mm; size: A4 portrait; }
             * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body { background: #fff !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; }
-            .circle, .panel-view:not(.active-panel), .no-print, .hide-print, .screen-only { display: none !important; }
-            .print-only { display: block !important; }
-            .container { max-width: 100% !important; gap: 0 !important; }
-            .glass-panel { background: none !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
-
-            /* My Accounts & Performance Print */
-            .print-header {
-                display: flex !important; justify-content: space-between; align-items: center;
-                background: #f1f5f9 !important; border-top: 2px solid #0f172a; border-bottom: 2px solid #0f172a;
-                padding: 6px 10px; margin-bottom: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #0f172a;
-            }
-            .print-badge { border: 1.5px solid #0f172a; background: #fff !important; color: #0f172a; padding: 2px 10px; border-radius: 3px; font-weight: 800; font-size: 10px; }
-            .print-two-col { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; margin-bottom: 10px; }
-            .ar-cards-grid { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 6px !important; margin-bottom: 8px !important; }
-            .cards-grid { display: grid !important; grid-template-columns: repeat(8, 1fr) !important; gap: 4px !important; margin-bottom: 4px !important; }
-            .stat-card { border: 1px solid #475569 !important; background: #f8fafc !important; border-radius: 3px !important; padding: 4px 2px !important; }
-            .stat-card h4 { color: #334155 !important; font-size: 8px !important; margin-bottom: 2px !important; font-weight: 700; }
-            .stat-card h2 { color: #0f172a !important; font-size: 13px !important; font-weight: 800; }
-            .table-container { background: transparent !important; border-radius: 0 !important; margin-bottom: 0 !important; overflow: visible !important; }
-            .dark-table, .print-two-col table { width: 100%; border-collapse: collapse; border: 1.5px solid #0f172a !important; background: transparent; }
-            .dark-table th, .dark-table td, .print-two-col th, .print-two-col td {
-                border: 1px solid #94a3b8 !important; color: #0f172a !important; padding: 3px 6px !important;
-                font-size: 10px !important; line-height: 1.25; font-variant-numeric: tabular-nums;
-            }
-            .dark-table th, .print-two-col th { background: #e2e8f0 !important; font-weight: 700; border-bottom: 1.5px solid #0f172a !important; text-align: center; }
-            .print-two-col td { text-align: center; }
-            .print-two-col td.acc-col { font-weight: 600; }
-            .print-two-col td.amt-col { text-align: right; font-weight: 600; padding-right: 8px !important; }
-            .status-badge { background: transparent !important; padding: 0 !important; color: #0f172a !important; font-size: 10px !important; }
-            .summary-wrapper { page-break-inside: avoid; margin: 10px auto 0 auto; width: 68%; }
-            .summary-title { font-size: 10.5px !important; color: #0f172a !important; margin: 0 0 4px 0 !important; font-weight: 800; text-align: center; }
-            .summary-table th, .summary-table td { text-align: center; padding: 4px 8px !important; font-size: 10.5px !important; }
-            .grand-total-row td, .total-row td { background: #e2e8f0 !important; color: #0f172a !important; font-weight: 800 !important; border-top: 2px solid #0f172a !important; }
-            .section-title { color: #0f172a !important; border-bottom: 1.5px solid #0f172a !important; font-size: 10.5px !important; font-weight: 800; margin: 4px 0 5px 0 !important; padding-bottom: 2px; }
-            #assignReportPanel .section-title { display: none !important; }
-            .page-break { page-break-before: always; }
-
-            /* Target & B&W Incentive Sheets Print */
-            #targetReportSheet, .bw-sheet { box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; }
-            .kpi-row { grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important; margin-bottom: 10px !important; }
-            .info-boxes-row { grid-template-columns: 1fr 1.2fr !important; }
-            .table-scroll { overflow: visible !important; }
-            .op-title-box, .sz-title-box { font-size: 19px !important; padding: 5px 22px !important; }
-            .info-label, .info-val { font-size: 12.5px !important; padding: 5px 10px !important; }
-            .bw-table thead th { font-size: 11px !important; padding: 6px 5px !important; }
-            .bw-table tbody td { font-size: 12px !important; padding: 4px 5px !important; height: 26px !important; }
+            html, body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; width: 100% !important; height: 282mm !important; overflow: hidden !important; }
+            .circle, .modal-overlay, #viewLogin, #viewDashboard, #viewReportEntry, #viewAssignAccounts, #campTopControl, #editTip { display: none !important; }
+            #viewCampSheet { display: block !important; max-width: 100% !important; width: 100% !important; height: 282mm !important; gap: 0 !important; }
+            #campSheet { display: flex !important; flex-direction: column !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; width: 100% !important; height: 282mm !important; overflow: hidden !important; }
+            .sheet-banner { font-size: 21px !important; padding: 9px 12px !important; margin-bottom: 6px !important; flex-shrink: 0 !important; }
+            .sheet-subbar { font-size: 14.5px !important; margin-bottom: 10px !important; padding-bottom: 5px !important; flex-shrink: 0 !important; }
+            .sheet-body { flex: 1 !important; display: grid !important; grid-template-columns: 1fr 195px !important; gap: 12px !important; align-items: stretch !important; min-height: 0 !important; }
+            .days-columns { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 0 10px !important; height: 100% !important; align-items: stretch !important; }
+            .day-column { display: grid !important; grid-template-rows: repeat(var(--rows, 6), minmax(0, var(--row-max, 40mm))) !important; gap: var(--card-gap, 9px) !important; height: 100% !important; align-content: start !important; padding-right: 10px !important; border-right: 1.5px solid #cbd5e1 !important; }
+            .day-column:last-child { border-right: none !important; padding-right: 0 !important; }
+            .day-card { display: flex !important; flex-direction: column !important; justify-content: center !important; page-break-inside: avoid !important; }
+            .day-card.edited .day-card-date { background: #dbeafe !important; color: #0f2c59 !important; }
+            .day-card-date { font-size: var(--card-date-font, 13px) !important; padding: 4.5px 4px !important; margin-bottom: 4px !important; }
+            .day-line { font-size: var(--card-font, 12.5px) !important; padding: var(--card-pad, 3px) 4px !important; line-height: 1.3 !important; }
+            .day-total { font-size: var(--card-font, 12.5px) !important; padding: 4px 4px 3px 4px !important; margin-top: 3px !important; line-height: 1.3 !important; }
+            .summary-col { display: flex !important; flex-direction: column !important; height: 100% !important; border-left: 2px solid #0f2c59 !important; border-top: none !important; padding-left: 12px !important; padding-top: 0 !important; }
+            .summary-head { font-size: 13px !important; padding: 6px 4px !important; margin-bottom: 8px !important; flex-shrink: 0 !important; }
+            #summaryList { display: flex !important; flex-direction: column !important; gap: var(--sum-gap, 4px) !important; }
+            .summary-row { font-size: var(--sum-font, 12.5px) !important; padding: var(--sum-pad, 3.5px) 2px !important; line-height: 1.35 !important; }
+            .simple-total-box { font-size: 20px !important; padding: 8px 4px !important; margin-top: 12px !important; flex-shrink: 0 !important; }
         }
     </style>
 </head>
@@ -317,434 +263,282 @@
     <div class="circle circle1"></div>
     <div class="circle circle2"></div>
 
-    <div class="container">
-
-        <!-- 0. LOGIN PANEL -->
-        <div class="panel-view active-panel" id="loginPanel">
-            <div class="glass-panel narrow-panel">
-                <div class="header">
-                    <h2>Employee Portal</h2>
-                    <p>Login to access your workspace</p>
+    <!-- ================= 1. LOGIN VIEW ================= -->
+    <div class="app-view narrow active" id="viewLogin">
+        <div class="glass-panel">
+            <div style="text-align:center; margin-bottom:22px;">
+                <i class="fas fa-user-tie" style="font-size:38px; color:#00d2ff; margin-bottom:10px;"></i>
+                <h2 style="font-size:20px; font-weight:700;">Sri Vishnu Priya Finance</h2>
+                <p style="font-size:12.5px; color:rgba(255,255,255,0.65);">Employee Portal Login</p>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>Select Branch</label>
+                    <select id="loginBranch" required>
+                        <option value="">Loading Branches...</option>
+                    </select>
                 </div>
-                <form id="loginForm">
+                <div class="input-group">
+                    <label>Select Executive</label>
+                    <select id="loginExec" required>
+                        <option value="">Select Branch First...</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Select Working Month</label>
+                    <input type="month" id="loginMonth" required>
+                </div>
+                <button type="submit" class="btn-primary" id="loginBtn">
+                    Login <i class="fas fa-sign-in-alt"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= 2. DASHBOARD VIEW ================= -->
+    <div class="app-view medium" id="viewDashboard">
+        <div class="glass-panel">
+            <div class="page-header" style="margin-bottom:14px;">
+                <div>
+                    <div class="dash-welcome" id="dashExecName">EXECUTIVE</div>
+                    <div class="dash-sub" id="dashBranchMonth">BRANCH • MONTH</div>
+                </div>
+                <button class="logout-btn" onclick="logoutApp()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+
+            <div class="options-grid">
+                <div class="option-card" onclick="openView('viewReportEntry')">
+                    <i class="fas fa-clipboard-check option-icon"></i>
+                    <h4>REPORT ENTRY</h4>
+                </div>
+                <div class="option-card" onclick="openView('viewAssignAccounts')">
+                    <i class="fas fa-file-invoice-dollar option-icon"></i>
+                    <h4>ASSIGN ACCOUNTS</h4>
+                </div>
+                <div class="option-card" onclick="openView('viewCampSheet')">
+                    <i class="fas fa-calendar-alt option-icon"></i>
+                    <h4>MONTH - CAMP - SHEET</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 3. REPORT ENTRY VIEW ================= -->
+    <div class="app-view medium" id="viewReportEntry">
+        <div class="glass-panel">
+            <div class="page-header">
+                <div class="page-header-left">
+                    <i class="fas fa-arrow-left back-icon" onclick="openView('viewDashboard')"></i>
+                    <h3>Report Entry</h3>
+                </div>
+                <span class="active-badge" id="badgeEntryMonth"></span>
+            </div>
+
+            <div class="input-group">
+                <label>Select Work Date (Updates will save on this date)</label>
+                <input type="date" id="workDate" required>
+            </div>
+
+            <!-- NEW MODE ONLY: ALL / REGULAR / MATURED TABS -->
+            <div class="filter-tabs" id="categoryTabs">
+                <button type="button" class="tab-btn active" id="tabALL" onclick="setCategoryFilter('ALL')">ALL (0)</button>
+                <button type="button" class="tab-btn" id="tabREGULAR" onclick="setCategoryFilter('REGULAR')">REGULAR (0)</button>
+                <button type="button" class="tab-btn" id="tabMATURED" onclick="setCategoryFilter('MATURED')">MATURED (0)</button>
+            </div>
+
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="accSearch" placeholder="Search Account Number..." onkeyup="filterAccounts()">
+            </div>
+
+            <div id="accountsContainer"></div>
+        </div>
+    </div>
+
+    <!-- ================= 4. ASSIGN ACCOUNTS VIEW ================= -->
+    <div class="app-view" id="viewAssignAccounts">
+        <div class="glass-panel">
+            <div class="page-header">
+                <div class="page-header-left">
+                    <i class="fas fa-arrow-left back-icon" onclick="openView('viewDashboard')"></i>
+                    <h3>Assign Accounts</h3>
+                </div>
+                <div class="mode-switcher" id="assignModeSwitcher" style="display:none;">
+                    <button type="button" class="mode-btn active" id="btnModeOld" onclick="switchAssignMode('OLD')">
+                        <i class="fas fa-keyboard"></i> OLD (Manual)
+                    </button>
+                    <button type="button" class="mode-btn" id="btnModeNew" onclick="switchAssignMode('NEW')">
+                        <i class="fas fa-file-pdf"></i> NEW (PDF)
+                    </button>
+                </div>
+            </div>
+
+            <div id="noPermBox" class="no-perm-box" style="display:none;">
+                <i class="fas fa-lock"></i>
+                <h4>No Permission</h4>
+                <p style="font-size:13px; color:rgba(255,255,255,0.75);">This option is currently disabled by Admin.</p>
+            </div>
+
+            <div id="assignContentWrap" style="display:none;">
+                <div class="form-row">
                     <div class="input-group">
-                        <label>Branch</label>
-                        <select id="loginBranch" required><option value="">Loading Branches...</option></select>
+                        <label>Assign Date</label>
+                        <input type="date" id="empAssignDate" required>
                     </div>
-                    <div class="input-group">
-                        <label>Employee Name</label>
-                        <select id="loginName" required><option value="">Select Branch First...</option></select>
+                </div>
+
+                <!-- OLD MODE (MANUAL) -->
+                <form id="oldConfigForm">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Account Type</label>
+                            <select id="empAccType" required onchange="toggleEmpMaturedYear()">
+                                <option value="REGULAR">REGULAR</option>
+                                <option value="MATURED">MATURED</option>
+                            </select>
+                        </div>
+                        <div class="input-group" id="empMaturedYearDiv" style="display:none;">
+                            <label>Matured Year</label>
+                            <select id="empMaturedYear"></select>
+                        </div>
+                        <div class="input-group">
+                            <label>INS (Value)</label>
+                            <input type="text" id="empInsValue" placeholder="Ex: 5" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Count</label>
+                            <input type="number" id="empCountValue" placeholder="Ex: 7" required min="1" max="100">
+                        </div>
                     </div>
-                    <div class="input-group">
-                        <label>Passcode</label>
-                        <input type="number" id="loginPasscode" placeholder="4-digit Passcode" required autocomplete="off">
-                    </div>
-                    <button type="submit" class="btn-primary" id="loginBtn">Secure Login <i class="fas fa-lock"></i></button>
+                    <button type="submit" class="btn-primary">Generate Fields <i class="fas fa-list-ol"></i></button>
                 </form>
-            </div>
-        </div>
 
-        <!-- 1. DASHBOARD PANEL -->
-        <div class="panel-view" id="dashboardPanel">
-            <div class="glass-panel mid-panel">
-                <div class="top-nav">
-                    <div class="user-info">
-                        <h3 id="displayExecName">NAME</h3>
-                        <p id="displayBranchName">Branch</p>
+                <!-- NEW MODE (PDF UPLOAD - NO CUSTOMER NAME) -->
+                <div id="newPdfForm" style="display:none;">
+                    <div class="pdf-upload-box" onclick="document.getElementById('pdfFileInput').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p id="pdfFileNameLabel">Click to Upload Due List PDF</p>
+                        <span style="font-size:11.5px; color:rgba(255,255,255,0.65);">Auto detects Regular/Matured, INS, Vehicle No & Due Amount</span>
+                        <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;" onchange="handleFileSelected()">
                     </div>
-                    <button class="logout-btn" onclick="logoutSession()"><i class="fas fa-sign-out-alt"></i> Logout</button>
-                </div>
-
-                <div class="month-filter-box">
-                    <div class="input-group" style="margin-bottom:0;">
-                        <label><i class="fas fa-calendar-alt"></i> Select Working Month & Year</label>
-                        <input type="month" id="dashboardMonth" onchange="saveSelectedMonth()">
-                    </div>
-                </div>
-
-                <div class="options-grid">
-                    <div class="option-card" onclick="openPanel('assignPanel')">
-                        <i class="fas fa-plus-circle"></i><h3>Assign Accounts</h3>
-                    </div>
-                    <div class="option-card" onclick="openPanel('entryPanel')">
-                        <i class="fas fa-edit"></i><h3>Report Entry</h3>
-                    </div>
-                    <div class="option-card" onclick="openPanel('assignReportPanel')">
-                        <i class="fas fa-file-invoice-dollar"></i><h3>My Accounts Report</h3>
-                    </div>
-                    <div class="option-card" onclick="openPanel('performancePanel')">
-                        <i class="fas fa-chart-line"></i><h3>Performance Report</h3>
-                    </div>
-                    <div class="option-card" onclick="openPanel('targetReportPanel')">
-                        <i class="fas fa-bullseye"></i><h3>Month Target Report</h3>
-                    </div>
-                    <div class="option-card" onclick="openPanel('opIncentivesPanel')">
-                        <i class="fas fa-hand-holding-usd"></i><h3>OP Incentives</h3>
-                    </div>
-                    <div class="option-card full-span" onclick="openPanel('seizingIncentivesPanel')">
-                        <i class="fas fa-award"></i><h3>Seizing Incentives</h3>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 2. ASSIGN ACCOUNTS PANEL -->
-        <div class="panel-view" id="assignPanel">
-            <div class="glass-panel mid-panel">
-                <div class="page-header">
-                    <div class="page-header-left">
-                        <i class="fas fa-arrow-left back-icon" onclick="openPanel('dashboardPanel')"></i>
-                        <h3>Assign Accounts</h3>
-                    </div>
-                </div>
-
-                <div id="assignPermLoading" class="no-data" style="display:none;"><i class="fas fa-spinner fa-spin"></i> Checking Permission...</div>
-                <div id="noPermBox" class="no-perm-box" style="display:none;">
-                    <i class="fas fa-lock"></i>
-                    <h4>No Permission</h4>
-                    <p>This option is currently disabled by Admin. Please contact your Admin for access.</p>
-                </div>
-
-                <div id="assignFormWrap" style="display:none;">
-                    <form id="empAssignForm">
-                        <div class="form-row">
-                            <div class="input-group"><label>Date</label><input type="date" id="empAssignDate" required></div>
-                            <div class="input-group">
-                                <label>Account Type</label>
-                                <select id="empAccType" required onchange="toggleEmpMaturedYear()">
-                                    <option value="REGULAR">REGULAR</option>
-                                    <option value="MATURED">MATURED</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="form-row">
-                            <div class="input-group" id="empMaturedYearDiv" style="display:none;"><label>Matured Year</label><select id="empMaturedYear"></select></div>
-                            <div class="input-group"><label>INS (Value)</label><input type="text" id="empInsValue" placeholder="Ex: 5" required></div>
-                            <div class="input-group"><label>Count</label><input type="number" id="empCountValue" placeholder="Ex: 7" required min="1" max="100"></div>
-                        </div>
-                        <button type="submit" class="btn-primary">Generate Fields <i class="fas fa-list-ol"></i></button>
-                    </form>
-                    <div id="empTablePanel" style="display:none; margin-top:18px;">
-                        <div class="table-container">
-                            <table class="dark-table">
-                                <thead><tr><th>S.No</th><th>A/C No</th><th>INS</th><th>Amount (Rs.)</th></tr></thead>
-                                <tbody id="empGeneratedRows"></tbody>
-                            </table>
-                        </div>
-                        <button id="empSaveAllBtn" class="btn-primary btn-save" onclick="saveEmpAccounts()">Save Accounts <i class="fas fa-save"></i></button>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 3. REPORT ENTRY PANEL -->
-        <div class="panel-view" id="entryPanel">
-            <div class="glass-panel mid-panel">
-                <div class="page-header">
-                    <div class="page-header-left">
-                        <i class="fas fa-arrow-left back-icon" onclick="openPanel('dashboardPanel')"></i>
-                        <h3>Report Entry</h3>
-                    </div>
-                    <span class="active-month-badge month-badge"></span>
-                </div>
-                <div class="input-group"><label>Select Work Date (Updates will save on this date)</label><input type="date" id="workDate" required></div>
-                <div class="search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="number" id="accSearch" placeholder="Search Account Number..." onkeyup="filterAccounts()">
-                </div>
-                <div id="accountsContainer"></div>
-            </div>
-        </div>
-
-        <!-- 4. MY ACCOUNTS REPORT PANEL -->
-        <div class="panel-view" id="assignReportPanel">
-            <div class="glass-panel">
-                <div class="page-header no-print">
-                    <div class="page-header-left">
-                        <i class="fas fa-arrow-left back-icon" onclick="openPanel('dashboardPanel')"></i>
-                        <h3>My Accounts Report</h3>
-                    </div>
-                    <span class="active-month-badge month-badge"></span>
-                </div>
-                <div class="btn-group no-print">
-                    <button onclick="fetchMyAssignReport()" class="btn-primary" id="searchReportBtn"><i class="fas fa-download"></i> Load My Accounts</button>
-                    <button onclick="printSheet('portrait')" class="btn-primary print-btn" id="printReportBtn"><i class="fas fa-print"></i> Print Report</button>
-                </div>
-
-                <!-- REGULAR -->
-                <div class="report-section" id="arRegularSection">
-                    <div class="print-only print-header">
-                        <div>Executive: <span id="arPrintExecReg"></span></div>
-                        <div>ASSIGN ACCOUNTS (<span id="arPrintMonthReg"></span>)</div>
-                        <div class="print-badge">REGULAR</div>
-                    </div>
-                    <div class="section-title">Regular Accounts</div>
-                    <div class="ar-cards-grid">
-                        <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="arRegAssign">0</h2></div>
-                        <div class="stat-card card-completed"><h4>Completed</h4><h2 id="arRegComp">0</h2></div>
-                        <div class="stat-card card-balance"><h4>Remaining</h4><h2 id="arRegBal">0</h2></div>
-                    </div>
-                    <div class="screen-only table-container">
-                        <table class="dark-table">
-                            <thead><tr><th>S.No</th><th>A/C Number</th><th>INS</th><th>Amount (Rs.)</th><th>Date</th></tr></thead>
-                            <tbody id="arRegTableBody"></tbody>
-                        </table>
-                    </div>
-                    <div class="print-only print-two-col" id="arRegPrintGrid"></div>
-                    <div class="summary-wrapper">
-                        <div class="summary-title">REGULAR SUMMARY</div>
-                        <div class="table-container">
-                            <table class="dark-table summary-table">
-                                <thead><tr><th>INSTALLMENTS</th><th>NO. OF ACCOUNTS</th><th>AMOUNT</th></tr></thead>
-                                <tbody id="arRegSummaryBody"></tbody>
-                            </table>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Skip Serial Numbers (Optional - Comma Separated)</label>
+                            <input type="text" id="skipSerialInput" placeholder="Ex: 2, 6, 12, 32" autocomplete="off">
                         </div>
                     </div>
-                </div>
-
-                <!-- MATURED -->
-                <div class="report-section" id="arMaturedSection">
-                    <div class="print-only print-header">
-                        <div>Executive: <span id="arPrintExecMat"></span></div>
-                        <div>ASSIGN ACCOUNTS (<span id="arPrintMonthMat"></span>)</div>
-                        <div class="print-badge">MATURED</div>
-                    </div>
-                    <div class="section-title matured">Matured Accounts</div>
-                    <div class="ar-cards-grid">
-                        <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="arMatAssign">0</h2></div>
-                        <div class="stat-card card-completed"><h4>Completed</h4><h2 id="arMatComp">0</h2></div>
-                        <div class="stat-card card-balance"><h4>Remaining</h4><h2 id="arMatBal">0</h2></div>
-                    </div>
-                    <div class="screen-only table-container">
-                        <table class="dark-table">
-                            <thead><tr><th>S.No</th><th>A/C Number</th><th>Matured Year</th><th>INS</th><th>Amount (Rs.)</th><th>Date</th></tr></thead>
-                            <tbody id="arMatTableBody"></tbody>
-                        </table>
-                    </div>
-                    <div class="print-only print-two-col" id="arMatPrintGrid"></div>
-                    <div class="summary-wrapper">
-                        <div class="summary-title">MATURED SUMMARY</div>
-                        <div class="table-container">
-                            <table class="dark-table summary-table">
-                                <thead><tr><th>YEAR OF MATURED</th><th>NO. OF ACCOUNTS</th><th>AMOUNT</th></tr></thead>
-                                <tbody id="arMatSummaryBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
+                    <button type="button" class="btn-primary" id="extractPdfBtn" onclick="extractFromPdf()">
+                        <i class="fas fa-magic"></i> Extract Accounts from PDF
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- 5. PERFORMANCE REPORT PANEL -->
-        <div class="panel-view" id="performancePanel">
-            <div class="glass-panel">
-                <div class="page-header no-print">
-                    <div class="page-header-left">
-                        <i class="fas fa-arrow-left back-icon" onclick="openPanel('dashboardPanel')"></i>
-                        <h3>Performance Report</h3>
-                    </div>
-                    <span class="active-month-badge month-badge"></span>
-                </div>
-                <div class="form-row no-print">
-                    <div class="input-group"><label>From Date</label><input type="date" id="fromDate" required></div>
-                    <div class="input-group"><label>To Date</label><input type="date" id="toDate" required></div>
-                </div>
-                <div class="btn-group no-print">
-                    <button onclick="fetchPerformance()" class="btn-primary" id="searchPerfBtn"><i class="fas fa-search"></i> Search</button>
-                    <button onclick="copyWhatsAppReport()" class="btn-primary copy-btn" id="copyPerfBtn"><i class="fab fa-whatsapp"></i> Copy WhatsApp</button>
-                    <button onclick="printSheet('portrait')" class="btn-primary print-btn" id="printPerfBtn"><i class="fas fa-print"></i> Print</button>
-                </div>
+        <div class="glass-panel" id="oldTablePanel" style="display:none;">
+            <div class="page-header" style="border:none; margin-bottom:6px; padding-bottom:0;">
+                <h3>Enter Account Details (OLD Mode)</h3>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>S.No</th><th>A/C No</th><th>INS</th><th>Amount (Rs.)</th></tr></thead>
+                    <tbody id="empGeneratedRows"></tbody>
+                </table>
+            </div>
+            <button id="empSaveOldBtn" class="btn-save" onclick="saveOldAccounts()">Save Accounts <i class="fas fa-save"></i></button>
+        </div>
 
-                <div class="print-header" id="printHeaderPerf">
-                    <div>Executive: <span id="printExecNamePerf"></span></div>
-                    <div>DAILY PERFORMANCE REPORT (<span id="printMonthPerf"></span>)</div>
-                    <div>Date: <span id="printDateRangePerf"></span></div>
-                </div>
+        <div class="glass-panel" id="newTablePanel" style="display:none;">
+            <div class="page-header" style="border:none; margin-bottom:10px; padding-bottom:0;">
+                <h3>Extracted Accounts Preview (Editable)</h3>
+            </div>
+            <div class="summary-strip" id="pdfSummaryStrip"></div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PDF S.No</th><th>Type</th><th>Mat. Year</th><th>A/C Number</th>
+                            <th>Vehicle No</th><th>INS</th><th>Pending Amt (₹)</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdfPreviewRows"></tbody>
+                </table>
+            </div>
+            <button id="empSaveNewBtn" class="btn-save" onclick="savePdfAccounts()">Save Extracted Accounts <i class="fas fa-save"></i></button>
+        </div>
+    </div>
 
-                <div id="perfReportContainer" style="display:none;">
-                    <div class="perf-section-block" id="perfRegularCardsBlock">
-                        <div class="section-title">REGULAR ACCOUNTS SUMMARY</div>
-                        <div class="cards-grid">
-                            <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="perfRAssign">0</h2></div>
-                            <div class="stat-card card-completed"><h4>Completed</h4><h2 id="rComp">0</h2></div>
-                            <div class="stat-card card-balance"><h4>Remaining</h4><h2 id="perfRBal">0</h2></div>
-                            <div class="stat-card card-lock"><h4>LOCK</h4><h2 id="rLock">0</h2></div>
-                            <div class="stat-card card-pcr"><h4>PCR</h4><h2 id="rPcr">0</h2></div>
-                            <div class="stat-card card-qr"><h4>QR</h4><h2 id="rQr">0</h2></div>
-                            <div class="stat-card card-op"><h4>OP</h4><h2 id="rOp">0</h2></div>
-                            <div class="stat-card card-seizing"><h4>SEIZING</h4><h2 id="rSeize">0</h2></div>
-                        </div>
-                    </div>
-                    <div class="perf-section-block" id="perfMaturedCardsBlock">
-                        <div class="section-title matured">MATURED ACCOUNTS SUMMARY</div>
-                        <div class="cards-grid">
-                            <div class="stat-card card-assigned"><h4>Assigned</h4><h2 id="perfMAssign">0</h2></div>
-                            <div class="stat-card card-completed"><h4>Completed</h4><h2 id="mComp">0</h2></div>
-                            <div class="stat-card card-balance"><h4>Remaining</h4><h2 id="perfMBal">0</h2></div>
-                            <div class="stat-card card-lock"><h4>LOCK</h4><h2 id="mLock">0</h2></div>
-                            <div class="stat-card card-pcr"><h4>PCR</h4><h2 id="mPcr">0</h2></div>
-                            <div class="stat-card card-qr"><h4>QR</h4><h2 id="mQr">0</h2></div>
-                            <div class="stat-card card-op"><h4>OP</h4><h2 id="mOp">0</h2></div>
-                            <div class="stat-card card-seizing"><h4>SEIZING</h4><h2 id="mSeize">0</h2></div>
-                        </div>
-                    </div>
-                    <div class="perf-section-block">
-                        <div class="section-title">COLLECTED ACCOUNTS DETAILS</div>
-                        <div class="table-container">
-                            <table class="dark-table">
-                                <thead><tr><th>S.No</th><th>Type</th><th>A/C No</th><th>INS</th><th>Payment Type</th><th>Amount (Rs.)</th></tr></thead>
-                                <tbody id="perfDailyTableBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
+    <!-- ================= 5. MONTH CAMP SHEET VIEW ================= -->
+    <div class="app-view" id="viewCampSheet">
+        <div class="glass-panel" id="campTopControl">
+            <div class="page-header">
+                <div class="page-header-left">
+                    <i class="fas fa-arrow-left back-icon" onclick="openView('viewDashboard')"></i>
+                    <h3>Month - Camp - Sheet</h3>
                 </div>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group"><label>From Date</label><input type="date" id="fromDate" required></div>
+                <div class="input-group"><label>To Date</label><input type="date" id="toDate" required></div>
+                <div class="input-group"><label>DA Value (Rs.)</label><input type="number" id="daValue" value="180" required></div>
+                <div class="input-group"><label>TA Value (Rs.)</label><input type="number" id="taValue" value="220" required></div>
+            </div>
+
+            <div class="holiday-box">
+                <div class="holiday-row">
+                    <div class="input-group">
+                        <label><i class="fas fa-calendar-times"></i> Holidays (Select Multiple Dates)</label>
+                        <input type="date" id="holidayPicker">
+                    </div>
+                    <button type="button" class="btn-add-holiday" onclick="addHoliday()"><i class="fas fa-plus"></i> Add Holiday</button>
+                </div>
+                <div class="holiday-chips" id="holidayChips"></div>
+            </div>
+
+            <div class="btn-group">
+                <button onclick="generateCampSheet()" class="btn-primary"><i class="fas fa-check-circle"></i> Submit / Generate</button>
+                <button onclick="window.print()" class="btn-primary print-btn" id="printBtn"><i class="fas fa-print"></i> Print Sheet</button>
             </div>
         </div>
 
-        <!-- 6. MONTH TARGET REPORT PANEL -->
-        <div class="panel-view" id="targetReportPanel">
-            <div class="glass-panel no-print">
-                <div class="page-header">
-                    <div class="page-header-left">
-                        <i class="fas fa-arrow-left back-icon" onclick="openPanel('dashboardPanel')"></i>
-                        <h3>Month Target Report</h3>
-                    </div>
-                    <span class="active-month-badge month-badge"></span>
-                </div>
-                <div class="btn-group" style="margin-bottom:0;">
-                    <button onclick="loadMyTargetReport()" class="btn-primary" id="refreshTargetBtn"><i class="fas fa-sync-alt"></i> Refresh Report</button>
-                    <button onclick="printSheet('landscape')" class="btn-primary print-btn" id="printTargetBtn"><i class="fas fa-print"></i> Print Report</button>
-                </div>
-            </div>
-
-            <div id="targetReportSheet">
-                <div class="report-banner">
-                    <div class="banner-title" id="targetBannerTitle">TARGET REPORT</div>
-                    <div class="banner-month" id="targetBannerMonth">MM/YYYY</div>
-                </div>
-                <div class="kpi-row">
-                    <div class="kpi-box"><div class="kpi-box-head">REGULAR</div><div class="kpi-box-body">Target: <strong id="kpiRegTarget">0.00/-</strong><span class="sep">|</span>Achieved: <strong id="kpiRegAch">0.00/-</strong></div></div>
-                    <div class="kpi-box"><div class="kpi-box-head">MATURED</div><div class="kpi-box-body">Target: <strong id="kpiMatTarget">0.00/-</strong><span class="sep">|</span>Achieved: <strong id="kpiMatAch">0.00/-</strong></div></div>
-                    <div class="kpi-box"><div class="kpi-box-head">SEIZING</div><div class="kpi-box-body">Target: <strong id="kpiSeizTarget">0</strong><span class="sep">|</span>Achieved: <strong id="kpiSeizAch">0</strong></div></div>
-                </div>
-                <div class="thin-divider"></div>
-                <div class="table-scroll">
-                    <table class="report-table">
-                        <thead>
-                            <tr>
-                                <th>NAME</th><th>ACCOUNTS TYPE (INS)</th><th>ASSIGNED ACCOUNTS</th><th>ASSIGNED AMOUNT</th>
-                                <th>MONTH COMMITMENT AMOUNT TARGET</th><th>SEIZING TARGET</th><th>ACHIEVED AMOUNT TARGET</th>
-                                <th>ACHIEVED SEIZING</th><th>ACHIEVED RECEIPTS</th><th>STATUS</th>
-                            </tr>
-                        </thead>
-                        <tbody id="targetTableBody"></tbody>
-                    </table>
-                </div>
-                <div class="footer-line"></div>
-            </div>
+        <div class="edit-tip" id="editTip">
+            <i class="fas fa-hand-pointer"></i> Tap any Date block or Summary row below to manually edit DA / TA for that day.
         </div>
 
-        <!-- 7. OP INCENTIVES PANEL -->
-        <div class="panel-view" id="opIncentivesPanel">
-            <div class="glass-panel no-print">
-                <div class="page-header">
-                    <div class="page-header-left">
-                        <i class="fas fa-arrow-left back-icon" onclick="openPanel('dashboardPanel')"></i>
-                        <h3>OP Report Incentives</h3>
-                    </div>
-                    <span class="active-month-badge month-badge"></span>
-                </div>
-                <div class="btn-group" style="margin-bottom:0;">
-                    <button onclick="loadOpIncentives()" class="btn-primary" id="refreshOpBtn"><i class="fas fa-sync-alt"></i> Refresh Report</button>
-                    <button onclick="printSheet('landscape')" class="btn-primary print-btn" id="printOpBtn"><i class="fas fa-print"></i> Print Report</button>
-                </div>
+        <div id="campSheet">
+            <div class="sheet-banner" id="sheetBanner">NAME - BRANCH CAMP EXPENSES</div>
+            <div class="sheet-subbar">
+                <span id="sheetBranchLeft">BRANCH</span>
+                <span id="sheetToDateRight">DD/MM/YYYY</span>
             </div>
-
-            <div class="bw-sheet" id="opSheet">
-                <div class="op-title-row">
-                    <div class="triple-lines"><span></span><span></span><span></span></div>
-                    <div class="op-title-box">OP REPORT INCENTIVES</div>
-                    <div class="triple-lines"><span></span><span></span><span></span></div>
+            <div class="sheet-body">
+                <div class="days-columns" id="daysColumns"></div>
+                <div class="summary-col">
+                    <div class="summary-head">DATE-WISE SUMMARY</div>
+                    <div id="summaryList"></div>
+                    <div class="simple-total-box" id="simpleTotalBox">0/-</div>
                 </div>
-                <div class="info-boxes-row">
-                    <div class="info-box"><div class="info-label">NAME :</div><div class="info-val" id="opSheetName">-</div></div>
-                    <div class="info-box"><div class="info-label">CAMP :</div><div class="info-val" id="opSheetCamp">-</div></div>
-                </div>
-                <div class="table-scroll">
-                    <table class="bw-table">
-                        <thead>
-                            <tr>
-                                <th style="width:7%;">S.NO</th><th style="width:14%;">OP A/c NO</th><th style="width:10%;">INS</th>
-                                <th style="width:13%;">OFFICE PAID</th>
-                                <th style="width:28%;">PHONE PAY RECEIPT UNENTERED<br>DUE TO LOCK MORE THAN - 1/-</th>
-                                <th style="width:14%;">RECEIPT AMT</th><th style="width:14%;">CAMP CHARGES</th>
-                            </tr>
-                        </thead>
-                        <tbody id="opTableBody"></tbody>
-                    </table>
-                </div>
-                <div class="bottom-double-line"><span></span><span></span></div>
             </div>
         </div>
+    </div>
 
-        <!-- 8. SEIZING INCENTIVES PANEL -->
-        <div class="panel-view" id="seizingIncentivesPanel">
-            <div class="glass-panel no-print">
-                <div class="page-header">
-                    <div class="page-header-left">
-                        <i class="fas fa-arrow-left back-icon" onclick="openPanel('dashboardPanel')"></i>
-                        <h3>Seizing Report Incentives</h3>
-                    </div>
-                    <span class="active-month-badge month-badge"></span>
-                </div>
-                <div class="btn-group">
-                    <button onclick="loadSeizingIncentives()" class="btn-primary" id="refreshSeizeBtn"><i class="fas fa-sync-alt"></i> Refresh Report</button>
-                    <button onclick="printSheet('landscape')" class="btn-primary print-btn" id="printSeizeBtn"><i class="fas fa-print"></i> Print Report</button>
-                </div>
-
-                <div class="extra-form-box">
-                    <div class="extra-form-title"><i class="fas fa-plus-circle"></i> Add Other Seized Account (Optional)</div>
-                    <form id="extraSeizeForm" class="extra-grid">
-                        <div class="input-group" style="margin-bottom:0;"><label>A/C Number</label><input type="number" id="extAccNo" placeholder="Ex: 102089" required></div>
-                        <div class="input-group" style="margin-bottom:0;"><label>Type</label><select id="extType" onchange="toggleExtMaturedYear()" required><option value="REGULAR">REGULAR</option><option value="MATURED">MATURED</option></select></div>
-                        <div class="input-group" style="margin-bottom:0;"><label>INS</label><input type="text" id="extIns" placeholder="Ex: 5" required></div>
-                        <div class="input-group" id="extMatYearDiv" style="display:none; margin-bottom:0;"><label>Matured Year</label><select id="extMatYear"></select></div>
-                        <div class="input-group" style="margin-bottom:0;"><label>YES / NO</label><select id="extYesNo" required><option value="NO">NO</option><option value="YES">YES</option></select></div>
-                        <button type="submit" class="btn-primary add-btn" id="addExtBtn" style="padding:10px;"><i class="fas fa-plus"></i> Add</button>
-                    </form>
-                </div>
-            </div>
-
-            <div class="bw-sheet" id="seizeSheet">
-                <div class="sz-title-row">
-                    <div class="double-lines"><span></span><span></span></div>
-                    <div class="sz-title-box">SEEZING REPORT INCENTIVES</div>
-                    <div class="double-lines"><span></span><span></span></div>
-                </div>
-                <div class="info-boxes-row">
-                    <div class="info-box"><div class="info-label">NAME :</div><div class="info-val" id="szSheetName">-</div></div>
-                    <div class="info-box"><div class="info-label">CAMP :</div><div class="info-val" id="szSheetCamp">-</div></div>
-                </div>
-                <div class="table-scroll">
-                    <table class="bw-table sz-table">
-                        <thead>
-                            <tr>
-                                <th style="width:6%;">S.NO</th><th style="width:14%;">A/c NO</th><th style="width:10%;">REG INS</th>
-                                <th style="width:12%;">MATURED INS</th><th style="width:14%;">MATURED YEAR</th>
-                                <th style="width:10%;">YES/NO</th><th style="width:17%;">SEEZING CHARGES</th><th style="width:17%;">INCENTIVE AMT</th>
-                            </tr>
-                        </thead>
-                        <tbody id="seizeTableBody"></tbody>
-                    </table>
-                </div>
-                <div class="bottom-double-line"><span></span><span></span></div>
+    <!-- CAMP SHEET EDIT MODAL -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-card">
+            <h4><i class="fas fa-edit"></i> Edit Date: <span id="editModalDate"></span></h4>
+            <input type="hidden" id="editIndex">
+            <div class="input-group"><label>DA Amount (Rs.)</label><input type="number" id="editDaInput" required></div>
+            <div class="input-group"><label>TA Amount (Rs.)</label><input type="number" id="editTaInput" required></div>
+            <div class="modal-btns">
+                <button type="button" class="btn-cancel" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn-save-edit" onclick="saveDayEdit()">Save</button>
             </div>
         </div>
-
     </div>
 
     <script>
-        // ================= FIREBASE SETUP =================
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
         const firebaseConfig = {
             apiKey: "AIzaSyAvjFcKKiu4OMmQckYXMTejdBJh9tC6TjM",
             authDomain: "sri-vishnu-priya-finance-c591f.firebaseapp.com",
@@ -757,59 +551,55 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        // ================= STATE & HELPERS =================
-        const now = new Date();
-        const today = now.toISOString().split('T')[0];
-        const currentMonthVal = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-
-        document.getElementById('empAssignDate').value = today;
-        document.getElementById('workDate').value = today;
-        document.getElementById('fromDate').value = today;
-        document.getElementById('toDate').value = today;
-        document.getElementById('dashboardMonth').value = currentMonthVal;
-
-        const curYear = now.getFullYear();
-        ['empMaturedYear', 'extMatYear'].forEach(id => {
-            const el = document.getElementById(id);
-            for (let y = curYear; y >= curYear - 15; y--) el.innerHTML += `<option value="${y}">${y}</option>`;
-        });
-
+        // ================= GLOBAL STATE =================
         let currentSession = null;
-        let currentSid = null;
-        let whatsappReportString = "";
+        let reportEntryMode = 'OLD';
+        let activeCategory = 'ALL';
+        let pendingAccountsList = [];
+        let extractedRows = [];
+        let holidaysSet = new Set();
+        let campDays = [];
         let geoWatchId = null;
         let geoTimerId = null;
         let lastSavedCoords = null;
+        let allExecsData = {};
+
+        const today = new Date().toISOString().split('T')[0];
+        const currentYear = new Date().getFullYear();
+        const currentMonth = `${currentYear}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+
+        document.getElementById('loginMonth').value = currentMonth;
+        document.getElementById('workDate').value = today;
+        document.getElementById('empAssignDate').value = today;
+
+        const matSel = document.getElementById('empMaturedYear');
+        for (let y = currentYear; y >= currentYear - 15; y--) {
+            matSel.innerHTML += `<option value="${y}">${y}</option>`;
+        }
 
         function safeKey(str) { return String(str || '').trim().toUpperCase().replace(/[.#$\[\]\/]/g, '_'); }
-        function formatDate(dStr) { if (!dStr) return ""; const p = dStr.split('-'); return `${p[2]}-${p[1]}-${p[0]}`; }
+        function formatDate(dStr) { if (!dStr) return ''; const p = dStr.split('-'); return `${p[2]}-${p[1]}-${p[0]}`; }
+        function formatDateSlash(dStr) { if (!dStr) return ''; const p = dStr.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
         function formatINR(val) { return (parseFloat(val) || 0).toLocaleString('en-IN'); }
-        function toPoints(val) { return (parseFloat(val || 0) / 100000).toFixed(2); }
-        function sortInsKeys(a, b) { return (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0); }
         function formatMonthLabel(ym) {
-            if (!ym) return "";
+            if (!ym) return '';
             const [y, m] = ym.split('-');
-            const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+            const months = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
             return `${months[parseInt(m, 10) - 1]} ${y}`;
         }
-        function formatMonthNumeric(ym) {
-            if (!ym) return "";
-            const [y, m] = ym.split('-');
-            return `${m}/${y}`;
-        }
-        function getSelectedMonth() {
-            return (currentSession && currentSession.month) || document.getElementById('dashboardMonth').value || currentMonthVal;
-        }
-        function updateAllMonthBadges() {
-            const label = formatMonthLabel(getSelectedMonth());
-            document.querySelectorAll('.month-badge').forEach(el => el.innerText = label);
-        }
-        function printSheet(orientation) {
-            document.getElementById('dynamicPageStyle').innerHTML = `@media print { @page { size: A4 ${orientation}; margin: 8mm; } }`;
-            window.print();
+
+        // ================= VIEW NAVIGATION =================
+        function openView(viewId) {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (viewId === 'viewReportEntry') loadPendingAccounts();
+            if (viewId === 'viewAssignAccounts') checkAssignPermission();
+            if (viewId === 'viewCampSheet') setDefaultMonthDates(currentSession.month);
         }
 
-        // ================= LOCATION TRACKING (KM & MINUTES) =================
+        // ================= LOCATION TRACKING =================
         function getDistanceKm(lat1, lon1, lat2, lon2) {
             const R = 6371;
             const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -821,14 +611,13 @@
         }
 
         function pushLocation(session, lat, lng, accuracy, reason, note) {
-            if (!session) return Promise.resolve();
-            const d = new Date();
-            const todayStr = d.toISOString().split('T')[0];
-            const timeStr = d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            const now = new Date();
+            const todayStr = now.toISOString().split('T')[0];
+            const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
             const payload = {
                 branch: session.branch, executive: session.executive,
                 lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)),
-                accuracy: Math.round(accuracy || 0), reason: reason, note: note || '',
+                accuracy: Math.round(accuracy || 0), reason, note: note || '',
                 date: todayStr, time: timeStr, timestamp: firebase.database.ServerValue.TIMESTAMP
             };
             const basePath = `employee_locations/${safeKey(session.branch)}/${safeKey(session.executive)}`;
@@ -839,11 +628,11 @@
             ]);
         }
 
-        function captureLocationNow(session, reason, note) {
+        function captureEntryLocation(session, note) {
             return new Promise((resolve) => {
                 if (!navigator.geolocation || !session) return resolve(false);
                 navigator.geolocation.getCurrentPosition(
-                    (pos) => pushLocation(session, pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, reason, note).finally(() => resolve(true)),
+                    (pos) => pushLocation(session, pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, 'REPORT_ENTRY', note).finally(() => resolve(true)),
                     () => resolve(false),
                     { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 }
                 );
@@ -851,8 +640,10 @@
         }
 
         function startAutoTracking(session) {
-            stopAutoTracking();
             if (!navigator.geolocation || !session) return;
+            if (geoWatchId) navigator.geolocation.clearWatch(geoWatchId);
+            if (geoTimerId) clearInterval(geoTimerId);
+
             const mode = (session.trackMode || 'KM').toUpperCase();
             const val = parseFloat(session.trackValue) || (mode === 'MINUTES' ? 5 : 1);
 
@@ -869,631 +660,725 @@
                 );
             } else if (mode === 'MINUTES') {
                 geoTimerId = setInterval(() => {
-                    captureLocationNow(session, 'AUTO_MINUTES', `Every ${val} min`);
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => pushLocation(session, pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy, 'AUTO_MINUTES', `Every ${val} min`),
+                        () => {},
+                        { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+                    );
                 }, Math.max(1, val) * 60 * 1000);
             }
         }
 
-        function stopAutoTracking() {
-            if (geoWatchId !== null) { navigator.geolocation.clearWatch(geoWatchId); geoWatchId = null; }
-            if (geoTimerId !== null) { clearInterval(geoTimerId); geoTimerId = null; }
-        }
-
-        // ================= LOGIN & SESSION =================
-        db.ref('branches').once('value').then((snap) => {
-            const b = document.getElementById('loginBranch');
-            b.innerHTML = '<option value="">-- Select Branch --</option>';
+        // ================= 1. LOGIN LOGIC =================
+        db.ref('branches').on('value', (snap) => {
+            const sel = document.getElementById('loginBranch');
+            sel.innerHTML = '<option value="">-- Select Branch --</option>';
             const data = snap.val();
-            if (data) { for (let k in data) b.innerHTML += `<option value="${data[k].branchName}">${data[k].branchName}</option>`; }
+            if (data) {
+                for (let k in data) sel.innerHTML += `<option value="${data[k].branchName}">${data[k].branchName}</option>`;
+            }
         });
 
+        db.ref('executives').on('value', (snap) => { allExecsData = snap.val() || {}; });
+
         document.getElementById('loginBranch').addEventListener('change', function() {
-            const branch = this.value;
-            const e = document.getElementById('loginName');
-            e.innerHTML = '<option value="">Loading...</option>';
-            db.ref('executives').once('value').then((snap) => {
-                e.innerHTML = '<option value="">-- Select Your Name --</option>';
-                const data = snap.val();
-                if (data) {
-                    for (let k in data) {
-                        if (data[k].branch === branch) {
-                            const tMode = data[k].trackMode || 'KM';
-                            const tVal = data[k].trackValue || 1;
-                            e.innerHTML += `<option value="${data[k].name}" data-pass="${data[k].passcode}" data-mode="${tMode}" data-val="${tVal}">${data[k].name}</option>`;
-                        }
-                    }
+            const br = this.value;
+            const sel = document.getElementById('loginExec');
+            sel.innerHTML = '<option value="">-- Select Executive --</option>';
+            for (let k in allExecsData) {
+                if (allExecsData[k].branch === br) {
+                    sel.innerHTML += `<option value="${allExecsData[k].name}">${allExecsData[k].name}</option>`;
                 }
-            });
+            }
         });
 
         document.getElementById('loginForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             const branch = document.getElementById('loginBranch').value;
-            const nameSelect = document.getElementById('loginName');
-            const execName = nameSelect.value;
-            const passcode = document.getElementById('loginPasscode').value.trim();
-            const btn = document.getElementById('loginBtn');
-            if (!branch || !execName) return alert("Select Branch and Name!");
+            const executive = document.getElementById('loginExec').value;
+            const month = document.getElementById('loginMonth').value || currentMonth;
+            if (!branch || !executive) return alert("Please select Branch and Executive!");
 
-            const opt = nameSelect.options[nameSelect.selectedIndex];
-            if (passcode !== String(opt.getAttribute('data-pass') || '')) return alert("Incorrect Passcode!");
+            let trackMode = 'KM', trackValue = 1;
+            for (let k in allExecsData) {
+                if (allExecsData[k].branch === branch && allExecsData[k].name === executive) {
+                    trackMode = allExecsData[k].trackMode || 'KM';
+                    trackValue = allExecsData[k].trackValue || 1;
+                    break;
+                }
+            }
 
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
-            btn.disabled = true;
+            currentSession = { branch, executive, month, trackMode, trackValue };
+            localStorage.setItem('svp_emp_session', JSON.stringify(currentSession));
 
-            try {
-                const sessionRef = db.ref('active_sessions').push();
-                currentSid = sessionRef.key;
-                currentSession = {
-                    branch: branch,
-                    executive: execName,
-                    month: currentMonthVal,
-                    trackMode: opt.getAttribute('data-mode') || 'KM',
-                    trackValue: parseFloat(opt.getAttribute('data-val')) || 1
-                };
-                await sessionRef.set({ ...currentSession, loginAt: firebase.database.ServerValue.TIMESTAMP });
-                await captureLocationNow(currentSession, 'LOGIN', 'Logged in');
+            document.getElementById('dashExecName').innerText = executive.toUpperCase();
+            document.getElementById('dashBranchMonth').innerText = `${branch.toUpperCase()} • ${formatMonthLabel(month)}`;
+            document.getElementById('badgeEntryMonth').innerText = formatMonthLabel(month);
 
-                document.getElementById('displayExecName').innerText = execName.toUpperCase();
-                document.getElementById('displayBranchName').innerText = branch;
-                document.getElementById('dashboardMonth').value = currentMonthVal;
-                document.getElementById('arPrintExecReg').innerText = execName.toUpperCase();
-                document.getElementById('arPrintExecMat').innerText = execName.toUpperCase();
-                document.getElementById('printExecNamePerf').innerText = execName.toUpperCase();
+            startAutoTracking(currentSession);
+            openView('viewDashboard');
+        });
 
-                startAutoTracking(currentSession);
-                openPanel('dashboardPanel');
-            } catch (err) {
-                alert("Login error: " + err.message);
-            } finally {
-                btn.innerHTML = 'Secure Login <i class="fas fa-lock"></i>';
-                btn.disabled = false;
+        // Auto-restore session if already logged in
+        (function initSession() {
+            const saved = localStorage.getItem('svp_emp_session');
+            if (saved) {
+                try {
+                    currentSession = JSON.parse(saved);
+                    if (currentSession && currentSession.branch && currentSession.executive) {
+                        document.getElementById('dashExecName').innerText = currentSession.executive.toUpperCase();
+                        document.getElementById('dashBranchMonth').innerText = `${currentSession.branch.toUpperCase()} • ${formatMonthLabel(currentSession.month)}`;
+                        document.getElementById('badgeEntryMonth').innerText = formatMonthLabel(currentSession.month);
+                        startAutoTracking(currentSession);
+                        openView('viewDashboard');
+                    }
+                } catch (e) {}
+            }
+        })();
+
+        function logoutApp() {
+            if (confirm("Are you sure you want to logout?")) {
+                localStorage.removeItem('svp_emp_session');
+                currentSession = null;
+                if (geoWatchId) navigator.geolocation.clearWatch(geoWatchId);
+                if (geoTimerId) clearInterval(geoTimerId);
+                openView('viewLogin');
+            }
+        }
+
+        // ================= LIVE ADMIN REPORT ENTRY MODE LISTENER =================
+        db.ref('app_settings/report_entry_mode').on('value', (snap) => {
+            reportEntryMode = (snap.val() || 'OLD').toUpperCase();
+            applyReportModeUI();
+            if (document.getElementById('viewReportEntry').classList.contains('active')) {
+                renderPendingAccounts();
             }
         });
 
-        function saveSelectedMonth() {
-            const newMonth = document.getElementById('dashboardMonth').value;
-            if (!currentSession || !newMonth) return;
-            currentSession.month = newMonth;
-            if (currentSid) db.ref('active_sessions/' + currentSid).update({ month: newMonth });
-            updateAllMonthBadges();
-        }
-
-        function logoutSession() {
-            if (!confirm("Are you sure you want to logout?")) return;
-            stopAutoTracking();
-            if (currentSid) db.ref('active_sessions/' + currentSid).remove();
-            currentSession = null; currentSid = null;
-            document.getElementById('loginForm').reset();
-            openPanel('loginPanel');
-        }
-
-        // ================= NAVIGATION =================
-        function openPanel(panelId) {
-            document.querySelectorAll('.panel-view').forEach(p => p.classList.remove('active-panel'));
-            document.getElementById(panelId).classList.add('active-panel');
-            document.title = "Employee Portal - Sri Vishnu Priya";
-            updateAllMonthBadges();
-
-            if (panelId === 'assignPanel') checkAssignPermission();
-            if (panelId === 'entryPanel') loadPendingAccounts();
-            if (panelId === 'assignReportPanel') {
-                document.getElementById('arRegularSection').style.display = 'none';
-                document.getElementById('arMaturedSection').style.display = 'none';
-                document.getElementById('printReportBtn').style.display = 'none';
+        // ================= 3. REPORT ENTRY LOGIC =================
+        function applyReportModeUI() {
+            const tabsEl = document.getElementById('categoryTabs');
+            const searchEl = document.getElementById('accSearch');
+            if (reportEntryMode === 'NEW') {
+                tabsEl.style.display = 'grid';
+                searchEl.placeholder = 'Search Account Number or Vehicle No...';
+            } else {
+                tabsEl.style.display = 'none';
+                activeCategory = 'ALL';
+                searchEl.placeholder = 'Search Account Number...';
             }
-            if (panelId === 'performancePanel') {
-                document.getElementById('perfReportContainer').style.display = 'none';
-                document.getElementById('printPerfBtn').style.display = 'none';
-                document.getElementById('copyPerfBtn').style.display = 'none';
-            }
-            if (panelId === 'targetReportPanel') loadMyTargetReport();
-            if (panelId === 'opIncentivesPanel') loadOpIncentives();
-            if (panelId === 'seizingIncentivesPanel') loadSeizingIncentives();
         }
 
-        // ================= 1. ASSIGN ACCOUNTS =================
-        function toggleEmpMaturedYear() {
-            document.getElementById('empMaturedYearDiv').style.display = (document.getElementById('empAccType').value === 'MATURED') ? 'flex' : 'none';
-        }
-        function checkAssignPermission() {
-            document.getElementById('assignPermLoading').style.display = 'block';
-            document.getElementById('noPermBox').style.display = 'none';
-            document.getElementById('assignFormWrap').style.display = 'none';
-            db.ref('app_settings/employee_assign_accounts').once('value').then((snap) => {
-                document.getElementById('assignPermLoading').style.display = 'none';
-                if (snap.val() !== false) document.getElementById('assignFormWrap').style.display = 'block';
-                else document.getElementById('noPermBox').style.display = 'block';
+        function loadPendingAccounts() {
+            if (!currentSession) return;
+            const selectedMonth = currentSession.month;
+            const container = document.getElementById('accountsContainer');
+            container.innerHTML = '<div class="no-data"><i class="fas fa-spinner fa-spin"></i> Loading Pending Accounts...</div>';
+
+            db.ref('assigned_accounts').once('value').then((snapshot) => {
+                const data = snapshot.val();
+                pendingAccountsList = [];
+                if (data) {
+                    for (let key in data) {
+                        let item = data[key];
+                        if (
+                            item.branch === currentSession.branch &&
+                            item.executive === currentSession.executive &&
+                            item.date && item.date.startsWith(selectedMonth) &&
+                            (!item.status || item.status === "Pending")
+                        ) {
+                            pendingAccountsList.push({ key, ...item });
+                        }
+                    }
+                }
+                updateTabCounts();
+                renderPendingAccounts();
             });
         }
-        document.getElementById("empAssignForm").addEventListener("submit", function(e) {
+
+        function updateTabCounts() {
+            const total = pendingAccountsList.length;
+            const reg = pendingAccountsList.filter(a => a.type !== 'MATURED').length;
+            const mat = pendingAccountsList.filter(a => a.type === 'MATURED').length;
+            document.getElementById('tabALL').innerText = `ALL (${total})`;
+            document.getElementById('tabREGULAR').innerText = `REGULAR (${reg})`;
+            document.getElementById('tabMATURED').innerText = `MATURED (${mat})`;
+        }
+
+        function setCategoryFilter(cat) {
+            activeCategory = cat;
+            document.getElementById('tabALL').className = 'tab-btn' + (cat === 'ALL' ? ' active' : '');
+            document.getElementById('tabREGULAR').className = 'tab-btn' + (cat === 'REGULAR' ? ' active' : '');
+            document.getElementById('tabMATURED').className = 'tab-btn' + (cat === 'MATURED' ? ' active-mat' : '');
+            filterAccounts();
+        }
+
+        function renderPendingAccounts() {
+            const container = document.getElementById('accountsContainer');
+            if (!pendingAccountsList.length) {
+                container.innerHTML = `<div class="no-data">No pending accounts found for ${formatMonthLabel(currentSession.month)}.</div>`;
+                return;
+            }
+
+            let html = '';
+            pendingAccountsList.forEach(item => {
+                const key = item.key;
+                const isMat = item.type === 'MATURED';
+                const dType = isMat ? `MATURED (${item.maturedYear || '-'})` : 'REGULAR';
+                const assignedAmt = parseFloat(item.amount) || 0;
+                const vehNo = item.vehicleNumber ? item.vehicleNumber.toUpperCase() : '-';
+                const searchKey = `${item.accountNumber || ''} ${vehNo}`.toLowerCase();
+
+                const detailsBlock = (reportEntryMode === 'NEW')
+                    ? `<div class="new-info-grid">
+                            <div class="info-pill highlight"><small>Vehicle No</small><strong>${vehNo}</strong></div>
+                            <div class="info-pill"><small>Pending INS</small><strong>${item.ins || '-'}</strong></div>
+                            <div class="info-pill amt-box"><small>Pending Amount</small><strong>Rs. ${formatINR(assignedAmt)}</strong></div>
+                            <div class="info-pill"><small>Assign Date</small><strong>${formatDate(item.date)}</strong></div>
+                       </div>`
+                    : `<div class="acc-details">
+                            <div>Assign Date: <span>${formatDate(item.date)}</span></div>
+                            <div>INS: <span>${item.ins}</span></div>
+                            <div>Target: <span>Rs. ${formatINR(assignedAmt)}</span></div>
+                       </div>`;
+
+                html += `
+                    <div class="account-card" id="card_${key}" data-type="${isMat ? 'MATURED' : 'REGULAR'}" data-search="${searchKey}">
+                        <div class="card-header">
+                            <div class="acc-no">${item.accountNumber}</div>
+                            <div class="acc-type ${isMat ? 'matured' : ''}">${dType}</div>
+                        </div>
+                        ${detailsBlock}
+                        <div class="action-row">
+                            <select id="status_${key}" onchange="handleStatusChange('${key}')">
+                                <option value="">-- Status --</option>
+                                <option value="LOCK">LOCK</option>
+                                <option value="PCR">PCR</option>
+                                <option value="QR">QR</option>
+                                <option value="OP">OP</option>
+                                <option value="SEIZING">SEIZING</option>
+                            </select>
+                            <input type="number" id="amt_${key}" placeholder="Collected Rs.">
+                            <select id="seizeFlag_${key}" style="display:none;">
+                                <option value="">YES / NO</option>
+                                <option value="YES">YES</option>
+                                <option value="NO">NO</option>
+                            </select>
+                            <select id="seizeBy_${key}" style="display:none;">
+                                <option value="SELF">SELF</option>
+                                <option value="OTHER">OTHER</option>
+                            </select>
+                        </div>
+                        <div class="seize-note" id="seizeNote_${key}">
+                            <i class="fas fa-info-circle"></i> Full amount (Rs. ${formatINR(assignedAmt)}) will be auto-recorded. Select <b>OTHER</b> if seized by another employee.
+                        </div>
+                        <button class="btn-update" id="btn_${key}" onclick="updateEntry('${key}', ${assignedAmt}, '${item.accountNumber}')">
+                            Submit <i class="fas fa-check-circle"></i>
+                        </button>
+                    </div>`;
+            });
+            container.innerHTML = html;
+            filterAccounts();
+        }
+
+        function handleStatusChange(key) {
+            const st = document.getElementById(`status_${key}`).value;
+            const amtInput = document.getElementById(`amt_${key}`);
+            const seizeSelect = document.getElementById(`seizeFlag_${key}`);
+            const seizeBySelect = document.getElementById(`seizeBy_${key}`);
+            const seizeNote = document.getElementById(`seizeNote_${key}`);
+            if (st === 'SEIZING') {
+                amtInput.style.display = 'none'; amtInput.value = '';
+                seizeSelect.style.display = 'block'; seizeBySelect.style.display = 'block'; seizeNote.style.display = 'block';
+            } else {
+                amtInput.style.display = 'block';
+                seizeSelect.style.display = 'none'; seizeSelect.value = '';
+                seizeBySelect.style.display = 'none'; seizeBySelect.value = 'SELF'; seizeNote.style.display = 'none';
+            }
+        }
+
+        function filterAccounts() {
+            const term = (document.getElementById('accSearch').value || '').trim().toLowerCase();
+            document.querySelectorAll('.account-card').forEach(c => {
+                const cardType = c.getAttribute('data-type');
+                const searchData = c.getAttribute('data-search') || '';
+                const matchesCat = (reportEntryMode === 'OLD' || activeCategory === 'ALL' || cardType === activeCategory);
+                const matchesSearch = !term || searchData.includes(term);
+                c.style.display = (matchesCat && matchesSearch) ? 'block' : 'none';
+            });
+        }
+
+        async function updateEntry(key, assignedAmt, accNo) {
+            const st = document.getElementById(`status_${key}`).value;
+            const uDate = document.getElementById('workDate').value;
+            const btn = document.getElementById(`btn_${key}`);
+            if (!st) return alert("Please select Status!");
+            if (!uDate) return alert("Please select Work Date!");
+
+            let updatePayload = { status: st, updatedDate: uDate };
+            if (st === 'SEIZING') {
+                const seizeFlag = document.getElementById(`seizeFlag_${key}`).value;
+                const seizeBy = document.getElementById(`seizeBy_${key}`).value || 'SELF';
+                if (!seizeFlag) return alert("Please select YES or NO for Seizing!");
+                updatePayload.collectedAmount = String(assignedAmt);
+                updatePayload.seizingFlag = seizeFlag;
+                updatePayload.seizedBy = seizeBy;
+            } else {
+                const amt = document.getElementById(`amt_${key}`).value.trim();
+                if (!amt) return alert("Please enter Collected Amount!");
+                updatePayload.collectedAmount = amt;
+            }
+
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            btn.disabled = true;
+            try {
+                await db.ref('assigned_accounts/' + key).update(updatePayload);
+                await captureEntryLocation(currentSession, `A/C ${accNo} (${st})`);
+                pendingAccountsList = pendingAccountsList.filter(a => a.key !== key);
+                updateTabCounts();
+                const cardEl = document.getElementById(`card_${key}`);
+                if (cardEl) cardEl.remove();
+            } catch (e) {
+                alert("Error: " + e.message);
+                btn.innerHTML = 'Submit <i class="fas fa-check-circle"></i>';
+                btn.disabled = false;
+            }
+        }
+
+        // ================= 4. ASSIGN ACCOUNTS LOGIC =================
+        function checkAssignPermission() {
+            db.ref('app_settings/employee_assign_accounts').once('value').then((snap) => {
+                const isAllowed = snap.val() !== false;
+                document.getElementById('assignModeSwitcher').style.display = isAllowed ? 'flex' : 'none';
+                document.getElementById('assignContentWrap').style.display = isAllowed ? 'block' : 'none';
+                document.getElementById('noPermBox').style.display = isAllowed ? 'none' : 'block';
+            });
+        }
+
+        function toggleEmpMaturedYear() {
+            document.getElementById('empMaturedYearDiv').style.display =
+                (document.getElementById('empAccType').value === 'MATURED') ? 'flex' : 'none';
+        }
+
+        function switchAssignMode(mode) {
+            document.getElementById('btnModeOld').classList.toggle('active', mode === 'OLD');
+            document.getElementById('btnModeNew').classList.toggle('active', mode === 'NEW');
+            document.getElementById('oldConfigForm').style.display = (mode === 'OLD') ? 'block' : 'none';
+            document.getElementById('newPdfForm').style.display = (mode === 'NEW') ? 'block' : 'none';
+            document.getElementById('oldTablePanel').style.display = 'none';
+            document.getElementById('newTablePanel').style.display = 'none';
+        }
+
+        document.getElementById("oldConfigForm").addEventListener("submit", function(e) {
             e.preventDefault();
             const count = parseInt(document.getElementById('empCountValue').value, 10);
             const insValue = document.getElementById('empInsValue').value;
-            document.getElementById('empTablePanel').style.display = 'block';
+            document.getElementById('oldTablePanel').style.display = 'block';
             const tbody = document.getElementById('empGeneratedRows');
             tbody.innerHTML = '';
             for (let i = 1; i <= count; i++) {
-                tbody.innerHTML += `<tr><td>${i}</td><td><input type="number" id="empAccNo_${i}" placeholder="A/C No" autocomplete="off"></td><td><input type="text" value="${insValue}" readonly tabindex="-1"></td><td><input type="number" id="empAmt_${i}" placeholder="Rs."></td></tr>`;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${i}</td>
+                        <td><input type="number" id="empAccNo_${i}" placeholder="A/C No" autocomplete="off"></td>
+                        <td><input type="text" value="${insValue}" readonly tabindex="-1"></td>
+                        <td><input type="number" id="empAmt_${i}" placeholder="Rs."></td>
+                    </tr>`;
             }
         });
-        async function saveEmpAccounts() {
-            const saveBtn = document.getElementById('empSaveAllBtn');
+
+        async function saveOldAccounts() {
+            const saveBtn = document.getElementById('empSaveOldBtn');
             const count = parseInt(document.getElementById('empCountValue').value, 10);
             const assignDate = document.getElementById('empAssignDate').value;
             const type = document.getElementById('empAccType').value;
             const maturedYear = type === 'MATURED' ? document.getElementById('empMaturedYear').value : null;
             const insValue = document.getElementById('empInsValue').value;
+
             let list = [];
             for (let i = 1; i <= count; i++) {
                 const accNo = document.getElementById(`empAccNo_${i}`).value.trim();
                 const amt = document.getElementById(`empAmt_${i}`).value.trim();
                 if (accNo && amt) {
-                    list.push({ date: assignDate, branch: currentSession.branch, executive: currentSession.executive, type, maturedYear, ins: insValue, accountNumber: accNo, amount: amt, status: "Pending", timestamp: firebase.database.ServerValue.TIMESTAMP });
+                    list.push({
+                        date: assignDate, branch: currentSession.branch, executive: currentSession.executive,
+                        type, maturedYear, ins: insValue, accountNumber: accNo, amount: amt,
+                        status: "Pending", timestamp: firebase.database.ServerValue.TIMESTAMP
+                    });
                 }
             }
             if (!list.length) return alert("Please fill at least one Account Number and Amount!");
-            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; saveBtn.disabled = true;
+
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            saveBtn.disabled = true;
             try {
                 for (let acc of list) await db.ref('assigned_accounts').push(acc);
                 alert(`${list.length} Accounts Saved Successfully!`);
-                document.getElementById('empTablePanel').style.display = 'none';
-                document.getElementById('empAssignForm').reset();
-                document.getElementById('empAssignDate').value = today;
+                document.getElementById('oldTablePanel').style.display = 'none';
+                document.getElementById('oldConfigForm').reset();
                 toggleEmpMaturedYear();
-            } catch (err) { alert("Error: " + err.message); }
-            finally { saveBtn.innerHTML = 'Save Accounts <i class="fas fa-save"></i>'; saveBtn.disabled = false; }
-        }
-
-        // ================= 2. REPORT ENTRY =================
-        function loadPendingAccounts() {
-            const selectedMonth = getSelectedMonth();
-            const container = document.getElementById('accountsContainer');
-            container.innerHTML = '<div class="no-data"><i class="fas fa-spinner fa-spin"></i> Loading Pending...</div>';
-            db.ref('assigned_accounts').once('value').then((snap) => {
-                const data = snap.val();
-                let html = ''; let count = 0;
-                if (data) {
-                    for (let key in data) {
-                        let item = data[key];
-                        if (item.branch === currentSession.branch && item.executive === currentSession.executive && item.date && item.date.startsWith(selectedMonth) && (!item.status || item.status === "Pending")) {
-                            count++;
-                            const isMat = item.type === 'MATURED';
-                            const dType = isMat ? `MATURED (${item.maturedYear})` : 'REGULAR';
-                            const assignedAmt = parseFloat(item.amount) || 0;
-                            html += `
-                                <div class="account-card" id="card_${key}">
-                                    <div class="card-header"><div class="acc-no">${item.accountNumber}</div><div class="acc-type ${isMat ? 'matured' : ''}">${dType}</div></div>
-                                    <div class="acc-details"><div>Assign Date: <span>${formatDate(item.date)}</span></div><div>INS: <span>${item.ins}</span></div><div>Target: <span>Rs. ${formatINR(assignedAmt)}</span></div></div>
-                                    <div class="action-row">
-                                        <select id="status_${key}" onchange="handleStatusChange('${key}')">
-                                            <option value="">-- Status --</option><option value="LOCK">LOCK</option><option value="PCR">PCR</option><option value="QR">QR</option><option value="OP">OP</option><option value="SEIZING">SEIZING</option>
-                                        </select>
-                                        <input type="number" id="amt_${key}" placeholder="Collected Rs.">
-                                        <select id="seizeFlag_${key}" style="display:none;"><option value="">YES / NO</option><option value="YES">YES</option><option value="NO">NO</option></select>
-                                        <select id="seizeBy_${key}" style="display:none;"><option value="SELF">SELF</option><option value="OTHER">OTHER</option></select>
-                                    </div>
-                                    <div class="seize-note" id="seizeNote_${key}"><i class="fas fa-info-circle"></i> Full amount (Rs. ${formatINR(assignedAmt)}) will be auto-recorded. Select <b>OTHER</b> if seized by another employee.</div>
-                                    <button class="btn-update" id="btn_${key}" onclick="updateEntry('${key}', ${assignedAmt}, '${item.accountNumber}')">Submit <i class="fas fa-check-circle"></i></button>
-                                </div>`;
-                        }
-                    }
-                }
-                container.innerHTML = count > 0 ? html : `<div class="no-data">No pending accounts found for ${formatMonthLabel(selectedMonth)}.</div>`;
-            });
-        }
-        function handleStatusChange(key) {
-            const st = document.getElementById(`status_${key}`).value;
-            const isSz = st === 'SEIZING';
-            document.getElementById(`amt_${key}`).style.display = isSz ? 'none' : 'block';
-            document.getElementById(`seizeFlag_${key}`).style.display = isSz ? 'block' : 'none';
-            document.getElementById(`seizeBy_${key}`).style.display = isSz ? 'block' : 'none';
-            document.getElementById(`seizeNote_${key}`).style.display = isSz ? 'block' : 'none';
-        }
-        function filterAccounts() {
-            const term = document.getElementById('accSearch').value.toLowerCase();
-            document.querySelectorAll('.account-card').forEach(c => { c.style.display = c.querySelector('.acc-no').innerText.toLowerCase().includes(term) ? 'block' : 'none'; });
-        }
-        async function updateEntry(key, assignedAmt, accNo) {
-            const st = document.getElementById(`status_${key}`).value;
-            const uDate = document.getElementById('workDate').value;
-            const btn = document.getElementById(`btn_${key}`);
-            if (!st) return alert("Select Status!");
-            if (!uDate) return alert("Select Work Date!");
-
-            let payload = { status: st, updatedDate: uDate };
-            if (st === 'SEIZING') {
-                const sf = document.getElementById(`seizeFlag_${key}`).value;
-                if (!sf) return alert("Select YES or NO for Seizing!");
-                payload.collectedAmount = String(assignedAmt);
-                payload.seizingFlag = sf;
-                payload.seizedBy = document.getElementById(`seizeBy_${key}`).value || 'SELF';
-            } else {
-                const amt = document.getElementById(`amt_${key}`).value.trim();
-                if (!amt) return alert("Enter Collected Amount!");
-                payload.collectedAmount = amt;
+            } catch (err) {
+                alert("Error: " + err.message);
+            } finally {
+                saveBtn.innerHTML = 'Save Accounts <i class="fas fa-save"></i>';
+                saveBtn.disabled = false;
             }
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...'; btn.disabled = true;
+        }
+
+        function handleFileSelected() {
+            const file = document.getElementById('pdfFileInput').files[0];
+            document.getElementById('pdfFileNameLabel').innerText = file ? `Selected: ${file.name}` : 'Click to Upload Due List PDF';
+        }
+
+        function calculateMappedIns(rawPenIns) {
+            const val = parseFloat(rawPenIns);
+            if (isNaN(val)) return String(rawPenIns || '');
+            if (val >= 10) return '10+';
+            const mapped = Math.max(1, Math.floor(val + 0.8));
+            return mapped >= 10 ? '10+' : String(mapped);
+        }
+
+        function parseSkipSerials(inputStr) {
+            const set = new Set();
+            String(inputStr || '').split(/[,\s]+/).forEach(tok => {
+                const n = parseInt(tok.trim(), 10);
+                if (!isNaN(n) && n > 0) set.add(n);
+            });
+            return set;
+        }
+
+        async function extractFromPdf() {
+            const file = document.getElementById('pdfFileInput').files[0];
+            if (!file) return alert("Please upload a Due List PDF file!");
+
+            const btn = document.getElementById('extractPdfBtn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Reading PDF...';
+            btn.disabled = true;
+
             try {
-                await db.ref('assigned_accounts/' + key).update(payload);
-                await captureLocationNow(currentSession, 'REPORT_ENTRY', `A/C ${accNo} (${st})`);
-                document.getElementById(`card_${key}`).style.display = 'none';
-            } catch (err) { alert("Error: " + err.message); btn.innerHTML = 'Submit <i class="fas fa-check-circle"></i>'; btn.disabled = false; }
-        }
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const skipSet = parseSkipSerials(document.getElementById('skipSerialInput').value);
 
-        // ================= 3. MY ACCOUNTS REPORT =================
-        function buildTwoColPrintTables(accounts, isMatured) {
-            const mid = Math.ceil(accounts.length / 2);
-            const makeTable = (list, startIndex) => {
-                if (!list.length) return '';
-                let head = isMatured ? `<thead><tr><th>S.No</th><th>A/C No</th><th>Year</th><th>INS</th><th>Amount</th></tr></thead>` : `<thead><tr><th>S.No</th><th>A/C No</th><th>INS</th><th>Amount</th></tr></thead>`;
-                let body = list.map((acc, idx) => isMatured
-                    ? `<tr><td>${startIndex + idx + 1}</td><td class="acc-col">${acc.accountNumber}</td><td>${acc.maturedYear}</td><td>${acc.ins}</td><td class="amt-col">${formatINR(acc.amount)}</td></tr>`
-                    : `<tr><td>${startIndex + idx + 1}</td><td class="acc-col">${acc.accountNumber}</td><td>${acc.ins}</td><td class="amt-col">${formatINR(acc.amount)}</td></tr>`
-                ).join('');
-                return `<table>${head}<tbody>${body}</tbody></table>`;
-            };
-            return makeTable(accounts.slice(0, mid), 0) + makeTable(accounts.slice(mid), mid);
-        }
-        function fetchMyAssignReport() {
-            const selectedMonth = getSelectedMonth();
-            const monthNumLabel = formatMonthNumeric(selectedMonth);
-            const btn = document.getElementById('searchReportBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-            document.title = `${currentSession.executive.toUpperCase()} - ASSIGN ACCOUNTS (${monthNumLabel})`;
+                let allParsed = [];
+                let globalSno = 0;
+                let colX = null;
 
-            db.ref('assigned_accounts').once('value').then((snap) => {
-                const data = snap.val();
-                let reg = [], mat = [], rAs = 0, rCo = 0, mAs = 0, mCo = 0;
-                if (data) {
-                    for (let k in data) {
-                        let item = data[k];
-                        if (item.branch === currentSession.branch && item.executive === currentSession.executive && item.date && item.date.startsWith(selectedMonth)) {
-                            if (item.type === 'REGULAR') { reg.push(item); rAs++; if (item.status && item.status !== "Pending") rCo++; }
-                            else if (item.type === 'MATURED') { mat.push(item); mAs++; if (item.status && item.status !== "Pending") mCo++; }
+                for (let p = 1; p <= pdf.numPages; p++) {
+                    const page = await pdf.getPage(p);
+                    const content = await page.getTextContent();
+                    const items = content.items
+                        .map(it => ({ str: (it.str || '').trim(), x: it.transform[4], y: it.transform[5] }))
+                        .filter(it => it.str.length > 0);
+
+                    if (!colX) {
+                        const hdr = {};
+                        items.forEach(it => {
+                            const u = it.str.toUpperCase();
+                            if (u.includes('A/C')) hdr.ac = it.x;
+                            if (u.includes('VEH.NO') || u === 'VEHNO') hdr.vehNo = it.x;
+                            if (u === 'MANDAL') hdr.mandal = it.x;
+                            if (u === 'PEN' || u.includes('PEN INS')) hdr.penIns = it.x;
+                            if (u.includes('INST') && !u.includes('P.I')) hdr.instAmt = it.x;
+                            if (u.includes('DUE') && !u.includes('LIST') && !u.includes('PDR')) hdr.dueAmt = it.x;
+                            if (u.includes('REMARK')) hdr.remark = it.x;
+                        });
+                        if (hdr.vehNo && hdr.dueAmt) {
+                            colX = {
+                                acMin: (hdr.ac || 25) - 18, acMax: (hdr.ac || 25) + 45,
+                                mandalMin: (hdr.mandal || hdr.vehNo + 85) - 10,
+                                penMin: (hdr.penIns || hdr.dueAmt - 95) - 12,
+                                instMin: (hdr.instAmt || hdr.dueAmt - 55) - 12,
+                                dueMin: hdr.dueAmt - 15, dueMax: (hdr.remark || hdr.dueAmt + 65) - 4
+                            };
                         }
                     }
-                }
-                const regSec = document.getElementById('arRegularSection');
-                const matSec = document.getElementById('arMaturedSection');
 
-                if (reg.length) {
-                    regSec.style.display = 'block';
-                    document.getElementById('arPrintMonthReg').innerText = monthNumLabel;
-                    document.getElementById('arRegAssign').innerText = rAs;
-                    document.getElementById('arRegComp').innerText = rCo;
-                    document.getElementById('arRegBal').innerText = rAs - rCo;
-                    let html = '', sum = {}, gc = 0, ga = 0;
-                    reg.forEach((a, i) => {
-                        let v = parseFloat(a.amount) || 0;
-                        html += `<tr><td>${i+1}</td><td>${a.accountNumber}</td><td>${a.ins}</td><td>Rs. ${formatINR(v)}</td><td>${a.date}</td></tr>`;
-                        let k = a.ins + " INS"; if (!sum[k]) sum[k] = { c: 0, a: 0 }; sum[k].c++; sum[k].a += v; gc++; ga += v;
+                    const vehRegex = /\b([A-Z]{2}\d{2}[A-Z]{1,3}\d{3,4})\b/i;
+                    let anchors = [];
+                    items.forEach(it => {
+                        const m = it.str.match(vehRegex);
+                        if (m) anchors.push({ vehNo: m[1].toUpperCase(), y: it.y, x: it.x });
                     });
-                    document.getElementById('arRegTableBody').innerHTML = html;
-                    document.getElementById('arRegPrintGrid').innerHTML = buildTwoColPrintTables(reg, false);
-                    let sh = '';
-                    Object.keys(sum).sort(sortInsKeys).forEach(k => sh += `<tr><td>${k}</td><td>${sum[k].c}</td><td style="font-weight:bold;">${toPoints(sum[k].a)}</td></tr>`);
-                    sh += `<tr class="grand-total-row"><td>GRAND TOTAL</td><td>${gc}</td><td>${toPoints(ga)}</td></tr>`;
-                    document.getElementById('arRegSummaryBody').innerHTML = sh;
-                } else regSec.style.display = 'none';
+                    anchors.sort((a, b) => b.y - a.y);
 
-                if (mat.length) {
-                    matSec.style.display = 'block';
-                    matSec.classList.toggle('page-break', reg.length > 0);
-                    document.getElementById('arPrintMonthMat').innerText = monthNumLabel;
-                    document.getElementById('arMatAssign').innerText = mAs;
-                    document.getElementById('arMatComp').innerText = mCo;
-                    document.getElementById('arMatBal').innerText = mAs - mCo;
-                    let html = '', sum = {}, gc = 0, ga = 0;
-                    mat.forEach((a, i) => {
-                        let v = parseFloat(a.amount) || 0;
-                        html += `<tr><td>${i+1}</td><td>${a.accountNumber}</td><td>${a.maturedYear}</td><td>${a.ins}</td><td>Rs. ${formatINR(v)}</td><td>${a.date}</td></tr>`;
-                        let k = a.maturedYear; if (!sum[k]) sum[k] = { c: 0, a: 0 }; sum[k].c++; sum[k].a += v; gc++; ga += v;
+                    for (let i = 0; i < anchors.length; i++) {
+                        globalSno++;
+                        const anc = anchors[i];
+                        const yTop = (i === 0) ? (anc.y + 45) : ((anchors[i - 1].y + anc.y) / 2);
+                        const yBot = (i === anchors.length - 1) ? (anc.y - 65) : ((anc.y + anchors[i + 1].y) / 2);
+                        const band = items.filter(it => it.y <= yTop && it.y > yBot);
+
+                        let snoVal = globalSno;
+                        const leftNums = band.filter(it => it.x < (colX ? colX.acMin : 25) && /^\d{1,3}$/.test(it.str));
+                        if (leftNums.length) {
+                            leftNums.sort((a, b) => Math.abs(a.y - anc.y) - Math.abs(b.y - anc.y));
+                            snoVal = parseInt(leftNums[0].str, 10);
+                        }
+
+                        let accNo = '';
+                        const acCandidates = band.filter(it => {
+                            const inX = colX ? (it.x >= colX.acMin && it.x <= colX.acMax + 20) : (it.x >= 18 && it.x <= 95);
+                            return inX && /^\d{5,7}[A-Z]?$/i.test(it.str);
+                        });
+                        if (acCandidates.length) {
+                            acCandidates.sort((a, b) => Math.abs(a.y - anc.y) - Math.abs(b.y - anc.y));
+                            accNo = acCandidates[0].str.replace(/[^\d]/g, '');
+                        }
+
+                        let type = 'REGULAR', maturedYear = '';
+                        const dateItems = band.filter(it => Math.abs(it.y - anc.y) <= 18 && it.x >= anc.x - 5 && it.x <= (colX ? colX.mandalMin + 10 : anc.x + 95));
+                        for (let di of dateItems) {
+                            const matMatch = di.str.match(/\b(\d{1,2})\/(\d{2,4})\b/);
+                            if (matMatch) {
+                                type = 'MATURED';
+                                let yr = matMatch[2];
+                                maturedYear = yr.length === 2 ? ('20' + yr) : yr;
+                                break;
+                            }
+                        }
+
+                        const rightNums = band.filter(it => Math.abs(it.y - anc.y) <= 18 && it.x > anc.x + 50).sort((a, b) => a.x - b.x);
+                        let rawPenIns = '', rawDueAmt = '';
+                        if (colX) {
+                            const penItem = rightNums.find(it => it.x >= colX.penMin && it.x < colX.instMin && /^\d+(\.\d+)?$/.test(it.str));
+                            if (penItem) rawPenIns = penItem.str;
+                            const dueItem = rightNums.find(it => it.x >= colX.dueMin && it.x <= colX.dueMax && /^[\d,]+\.\d{2}$/.test(it.str));
+                            if (dueItem) rawDueAmt = dueItem.str.replace(/,/g, '');
+                        }
+                        if (!rawPenIns || !rawDueAmt) {
+                            const numericTokens = rightNums.flatMap(it => it.str.split(/\s+/)).filter(t => /^[\d,]+(\.\d+)?$/.test(t));
+                            if (!rawPenIns && numericTokens.length >= 1) rawPenIns = numericTokens[0];
+                            const moneyTokens = numericTokens.filter(t => /\.\d{2}$/.test(t));
+                            if (!rawDueAmt && moneyTokens.length >= 2) rawDueAmt = moneyTokens[1].replace(/,/g, '');
+                            else if (!rawDueAmt && moneyTokens.length === 1) rawDueAmt = moneyTokens[0].replace(/,/g, '');
+                        }
+
+                        allParsed.push({
+                            pdfSno: snoVal, type, maturedYear, accountNumber: accNo,
+                            vehicleNumber: anc.vehNo, ins: calculateMappedIns(rawPenIns),
+                            amount: rawDueAmt ? String(Math.round(parseFloat(rawDueAmt))) : ''
+                        });
+                    }
+                }
+
+                const skippedCount = allParsed.filter(r => skipSet.has(r.pdfSno)).length;
+                extractedRows = allParsed.filter(r => !skipSet.has(r.pdfSno));
+                if (!extractedRows.length) return alert("No accounts extracted.");
+
+                renderPdfPreview(skippedCount);
+                document.getElementById('newTablePanel').style.display = 'block';
+            } catch (err) {
+                alert("PDF Error: " + err.message);
+            } finally {
+                btn.innerHTML = '<i class="fas fa-magic"></i> Extract Accounts from PDF';
+                btn.disabled = false;
+            }
+        }
+
+        function renderPdfPreview(skippedCount = 0) {
+            const tbody = document.getElementById('pdfPreviewRows');
+            let regCount = 0, matCount = 0;
+            tbody.innerHTML = extractedRows.map((r, idx) => {
+                if (r.type === 'MATURED') matCount++; else regCount++;
+                return `
+                    <tr>
+                        <td><b>${r.pdfSno}</b></td>
+                        <td><select onchange="updatePdfRow(${idx}, 'type', this.value)" style="min-width:105px;">
+                            <option value="REGULAR" ${r.type === 'REGULAR' ? 'selected' : ''}>REGULAR</option>
+                            <option value="MATURED" ${r.type === 'MATURED' ? 'selected' : ''}>MATURED</option>
+                        </select></td>
+                        <td><input type="text" value="${r.maturedYear || ''}" placeholder="-" onchange="updatePdfRow(${idx}, 'maturedYear', this.value)" style="min-width:65px;"></td>
+                        <td><input type="number" value="${r.accountNumber}" onchange="updatePdfRow(${idx}, 'accountNumber', this.value)" style="min-width:95px;"></td>
+                        <td><input type="text" value="${r.vehicleNumber}" onchange="updatePdfRow(${idx}, 'vehicleNumber', this.value)" style="min-width:115px;"></td>
+                        <td><input type="text" value="${r.ins}" onchange="updatePdfRow(${idx}, 'ins', this.value)" style="min-width:60px;"></td>
+                        <td><input type="number" value="${r.amount}" onchange="updatePdfRow(${idx}, 'amount', this.value)" style="min-width:95px;"></td>
+                        <td><button type="button" class="del-row-btn" onclick="deletePdfRow(${idx})"><i class="fas fa-trash"></i></button></td>
+                    </tr>`;
+            }).join('');
+            document.getElementById('pdfSummaryStrip').innerHTML = `
+                <span class="sum-pill">Total Ready: ${extractedRows.length}</span>
+                <span class="sum-pill">Regular: ${regCount}</span>
+                <span class="sum-pill matured">Matured: ${matCount}</span>
+                ${skippedCount > 0 ? `<span class="sum-pill skipped">Skipped S.No: ${skippedCount}</span>` : ''}
+            `;
+        }
+
+        function updatePdfRow(idx, field, val) { if (extractedRows[idx]) extractedRows[idx][field] = val.trim(); }
+        function deletePdfRow(idx) { extractedRows.splice(idx, 1); renderPdfPreview(0); }
+
+        async function savePdfAccounts() {
+            const assignDate = document.getElementById('empAssignDate').value;
+            const saveBtn = document.getElementById('empSaveNewBtn');
+            const validRows = extractedRows.filter(r => r.accountNumber && r.amount);
+            if (!validRows.length) return alert("No valid accounts to save!");
+
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            saveBtn.disabled = true;
+            try {
+                for (let r of validRows) {
+                    await db.ref('assigned_accounts').push({
+                        date: assignDate, branch: currentSession.branch, executive: currentSession.executive,
+                        type: r.type, maturedYear: r.type === 'MATURED' ? (r.maturedYear || String(currentYear)) : null,
+                        ins: r.ins, accountNumber: r.accountNumber, vehicleNumber: r.vehicleNumber || '',
+                        amount: r.amount, status: "Pending", timestamp: firebase.database.ServerValue.TIMESTAMP
                     });
-                    document.getElementById('arMatTableBody').innerHTML = html;
-                    document.getElementById('arMatPrintGrid').innerHTML = buildTwoColPrintTables(mat, true);
-                    let sh = '';
-                    Object.keys(sum).sort().forEach(k => sh += `<tr><td>${k}</td><td>${sum[k].c}</td><td style="font-weight:bold; color:#f6d365;">${toPoints(sum[k].a)}</td></tr>`);
-                    sh += `<tr class="grand-total-row"><td>GRAND TOTAL</td><td>${gc}</td><td>${toPoints(ga)}</td></tr>`;
-                    document.getElementById('arMatSummaryBody').innerHTML = sh;
-                } else matSec.style.display = 'none';
+                }
+                alert(`${validRows.length} Accounts Saved Successfully!`);
+                extractedRows = [];
+                document.getElementById('newTablePanel').style.display = 'none';
+                document.getElementById('pdfFileInput').value = '';
+                document.getElementById('pdfFileNameLabel').innerText = 'Click to Upload Due List PDF';
+                document.getElementById('skipSerialInput').value = '';
+            } catch (err) {
+                alert("Error: " + err.message);
+            } finally {
+                saveBtn.innerHTML = 'Save Extracted Accounts <i class="fas fa-save"></i>';
+                saveBtn.disabled = false;
+            }
+        }
 
-                if (reg.length || mat.length) document.getElementById('printReportBtn').style.display = 'block';
-                else { document.getElementById('printReportBtn').style.display = 'none'; alert(`No accounts assigned for ${formatMonthLabel(selectedMonth)}.`); }
-                btn.innerHTML = '<i class="fas fa-download"></i> Load My Accounts';
+        // ================= 5. MONTH CAMP SHEET LOGIC =================
+        function setDefaultMonthDates(ym) {
+            const now = new Date();
+            const year = ym ? parseInt(ym.split('-')[0], 10) : now.getFullYear();
+            const month = ym ? parseInt(ym.split('-')[1], 10) : (now.getMonth() + 1);
+            const firstDay = `${year}-${String(month).padStart(2, '0')}-01`;
+            const lastDateObj = new Date(year, month, 0);
+            const lastDay = `${year}-${String(month).padStart(2, '0')}-${String(lastDateObj.getDate()).padStart(2, '0')}`;
+            document.getElementById('fromDate').value = firstDay;
+            document.getElementById('toDate').value = lastDay;
+        }
+
+        function addHoliday() {
+            const val = document.getElementById('holidayPicker').value;
+            if (!val) return alert("Please select a holiday date!");
+            holidaysSet.add(val);
+            document.getElementById('holidayPicker').value = '';
+            renderHolidayChips();
+        }
+        function removeHoliday(dStr) { holidaysSet.delete(dStr); renderHolidayChips(); }
+        function renderHolidayChips() {
+            const sorted = Array.from(holidaysSet).sort();
+            document.getElementById('holidayChips').innerHTML = sorted.map(d =>
+                `<span class="holiday-chip">${formatDateSlash(d)} <i class="fas fa-times-circle" onclick="removeHoliday('${d}')"></i></span>`
+            ).join('');
+        }
+
+        function applyDynamicA4Sizing(totalDays, perCol) {
+            const sheet = document.getElementById('campSheet');
+            sheet.style.setProperty('--rows', perCol);
+            if (perCol <= 6) {
+                sheet.style.setProperty('--row-max', '40mm'); sheet.style.setProperty('--card-gap', '10px');
+                sheet.style.setProperty('--card-date-font', '13.5px'); sheet.style.setProperty('--card-font', '13px'); sheet.style.setProperty('--card-pad', '3.5px');
+            } else if (perCol === 7) {
+                sheet.style.setProperty('--row-max', '34mm'); sheet.style.setProperty('--card-gap', '8px');
+                sheet.style.setProperty('--card-date-font', '12.5px'); sheet.style.setProperty('--card-font', '12px'); sheet.style.setProperty('--card-pad', '2.5px');
+            } else {
+                sheet.style.setProperty('--row-max', '29.5mm'); sheet.style.setProperty('--card-gap', '6px');
+                sheet.style.setProperty('--card-date-font', '11.5px'); sheet.style.setProperty('--card-font', '11px'); sheet.style.setProperty('--card-pad', '2px');
+            }
+
+            if (totalDays <= 18) {
+                sheet.style.setProperty('--sum-font', '13.5px'); sheet.style.setProperty('--sum-pad', '5px'); sheet.style.setProperty('--sum-gap', '5px');
+            } else if (totalDays <= 23) {
+                sheet.style.setProperty('--sum-font', '13px'); sheet.style.setProperty('--sum-pad', '4.5px'); sheet.style.setProperty('--sum-gap', '4.5px');
+            } else if (totalDays <= 27) {
+                sheet.style.setProperty('--sum-font', '12px'); sheet.style.setProperty('--sum-pad', '3px'); sheet.style.setProperty('--sum-gap', '3px');
+            } else {
+                sheet.style.setProperty('--sum-font', '11.5px'); sheet.style.setProperty('--sum-pad', '2px'); sheet.style.setProperty('--sum-gap', '2px');
+            }
+        }
+
+        function generateCampSheet() {
+            if (!currentSession) return;
+            const fromStr = document.getElementById('fromDate').value;
+            const toStr = document.getElementById('toDate').value;
+            const da = parseFloat(document.getElementById('daValue').value) || 0;
+            const ta = parseFloat(document.getElementById('taValue').value) || 0;
+            if (!fromStr || !toStr || fromStr > toStr) return alert("Please select valid From and To Dates!");
+
+            campDays = [];
+            let cur = new Date(fromStr + 'T00:00:00');
+            const end = new Date(toStr + 'T00:00:00');
+            while (cur <= end) {
+                const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                if (!holidaysSet.has(iso)) campDays.push({ date: iso, da, ta, edited: false });
+                cur.setDate(cur.getDate() + 1);
+            }
+            if (!campDays.length) return alert("All dates are marked as holidays!");
+
+            const exec = currentSession.executive.toUpperCase();
+            const branch = currentSession.branch.toUpperCase();
+            const toDateFormatted = formatDateSlash(toStr);
+            document.getElementById('sheetBanner').innerText = `${exec} - ${branch} CAMP EXPENSES`;
+            document.getElementById('sheetBranchLeft').innerText = branch;
+            document.getElementById('sheetToDateRight').innerText = toDateFormatted;
+            document.title = `${exec} - ${branch} CAMP EXPENSES (${toDateFormatted})`;
+
+            renderCampSheet();
+            document.getElementById('campSheet').style.display = 'block';
+            document.getElementById('editTip').style.display = 'block';
+            document.getElementById('printBtn').style.display = 'block';
+        }
+
+        function renderCampSheet() {
+            const numCols = 4;
+            const perCol = Math.ceil(campDays.length / numCols);
+            applyDynamicA4Sizing(campDays.length, perCol);
+
+            let colsHtml = '';
+            for (let c = 0; c < numCols; c++) {
+                const start = c * perCol;
+                const end = Math.min(start + perCol, campDays.length);
+                let colCardsHtml = '';
+                for (let idx = start; idx < end; idx++) {
+                    const item = campDays[idx];
+                    const dayTotal = (parseFloat(item.da) || 0) + (parseFloat(item.ta) || 0);
+                    colCardsHtml += `
+                        <div class="day-card ${item.edited ? 'edited' : ''}" onclick="openEditModal(${idx})">
+                            <div class="day-card-date">${formatDateSlash(item.date)}</div>
+                            <div class="day-line"><span>DA</span><span>₹${formatINR(item.da)}</span></div>
+                            <div class="day-line"><span>TA</span><span>₹${formatINR(item.ta)}</span></div>
+                            <div class="day-total"><span>TOTAL</span><span>₹${formatINR(dayTotal)}</span></div>
+                        </div>`;
+                }
+                colsHtml += `<div class="day-column">${colCardsHtml}</div>`;
+            }
+
+            let sumHtml = '', grandTotal = 0;
+            campDays.forEach((item, idx) => {
+                const dayTotal = (parseFloat(item.da) || 0) + (parseFloat(item.ta) || 0);
+                grandTotal += dayTotal;
+                sumHtml += `
+                    <div class="summary-row" onclick="openEditModal(${idx})">
+                        <span>${formatDateSlash(item.date)}</span><span>-</span><span>₹${formatINR(dayTotal)}</span>
+                    </div>`;
             });
+
+            document.getElementById('daysColumns').innerHTML = colsHtml;
+            document.getElementById('summaryList').innerHTML = sumHtml;
+            document.getElementById('simpleTotalBox').innerText = `${formatINR(grandTotal)}/-`;
         }
 
-        // ================= 4. PERFORMANCE REPORT =================
-        function fetchPerformance() {
-            const selectedMonth = getSelectedMonth();
-            const monthNumLabel = formatMonthNumeric(selectedMonth);
-            const fDate = document.getElementById('fromDate').value;
-            const tDate = document.getElementById('toDate').value;
-            const btn = document.getElementById('searchPerfBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-            document.title = `${currentSession.executive.toUpperCase()} - PERFORMANCE REPORT (${monthNumLabel})`;
-
-            db.ref('assigned_accounts').once('value').then((snap) => {
-                const data = snap.val();
-                let rAs = 0, rComp = 0, rPen = 0, mAs = 0, mComp = 0, mPen = 0;
-                let rL = 0, rP = 0, rQ = 0, rO = 0, rS = 0, mL = 0, mP = 0, mQ = 0, mO = 0, mS = 0;
-                let dailyRows = [], totalAmt = 0;
-                let lockI = [], pcrI = [], qrI = [], opI = [], szI = [];
-                let lockA = 0, pcrA = 0, qrA = 0, opA = 0;
-
-                if (data) {
-                    for (let k in data) {
-                        let i = data[k];
-                        if (i.branch === currentSession.branch && i.executive === currentSession.executive && i.date && i.date.startsWith(selectedMonth)) {
-                            if (i.type === 'REGULAR') { rAs++; if (!i.status || i.status === "Pending") rPen++; else rComp++; }
-                            else if (i.type === 'MATURED') { mAs++; if (!i.status || i.status === "Pending") mPen++; else mComp++; }
-
-                            if (i.updatedDate >= fDate && i.updatedDate <= tDate && i.status && i.status !== "Pending") {
-                                let dAmt = parseFloat(i.collectedAmount) || 0; totalAmt += dAmt;
-                                let tLab = i.type === 'REGULAR' ? 'REGULAR' : `MATURED (${i.maturedYear})`;
-                                let sLab = i.type === 'REGULAR' ? 'Regular' : 'Matured';
-                                dailyRows.push({ type: tLab, accNo: i.accountNumber, ins: i.ins, status: i.status, amt: dAmt });
-
-                                if (i.type === 'REGULAR') {
-                                    if (i.status === 'LOCK') { rL++; lockI.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${sLab})`); lockA += dAmt; }
-                                    else if (i.status === 'PCR') { rP++; pcrI.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${sLab})`); pcrA += dAmt; }
-                                    else if (i.status === 'QR') { rQ++; qrI.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${sLab})`); qrA += dAmt; }
-                                    else if (i.status === 'OP') { rO++; opI.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${sLab})`); opA += dAmt; }
-                                    else if (i.status === 'SEIZING') { rS++; szI.push(`• ${i.accountNumber} (${sLab})`); }
-                                } else {
-                                    if (i.status === 'LOCK') { mL++; lockI.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${sLab})`); lockA += dAmt; }
-                                    else if (i.status === 'PCR') { mP++; pcrI.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${sLab})`); pcrA += dAmt; }
-                                    else if (i.status === 'QR') { mQ++; qrI.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${sLab})`); qrA += dAmt; }
-                                    else if (i.status === 'OP') { mO++; opI.push(`• ${i.accountNumber} - Rs.${formatINR(dAmt)} (${sLab})`); opA += dAmt; }
-                                    else if (i.status === 'SEIZING') { mS++; szI.push(`• ${i.accountNumber} (${sLab})`); }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                const dRange = (fDate === tDate) ? formatDate(fDate) : `${formatDate(fDate)} to ${formatDate(tDate)}`;
-                document.getElementById('printMonthPerf').innerText = monthNumLabel;
-                document.getElementById('printDateRangePerf').innerText = dRange;
-
-                document.getElementById('perfRAssign').innerText = rAs; document.getElementById('rComp').innerText = rComp; document.getElementById('perfRBal').innerText = rPen;
-                document.getElementById('rLock').innerText = rL; document.getElementById('rPcr').innerText = rP; document.getElementById('rQr').innerText = rQ; document.getElementById('rOp').innerText = rO; document.getElementById('rSeize').innerText = rS;
-                document.getElementById('perfRegularCardsBlock').style.display = rAs > 0 ? 'block' : 'none';
-
-                document.getElementById('perfMAssign').innerText = mAs; document.getElementById('mComp').innerText = mComp; document.getElementById('perfMBal').innerText = mPen;
-                document.getElementById('mLock').innerText = mL; document.getElementById('mPcr').innerText = mP; document.getElementById('mQr').innerText = mQ; document.getElementById('mOp').innerText = mO; document.getElementById('mSeize').innerText = mS;
-                document.getElementById('perfMaturedCardsBlock').style.display = mAs > 0 ? 'block' : 'none';
-
-                const tbody = document.getElementById('perfDailyTableBody');
-                if (dailyRows.length) {
-                    let html = dailyRows.map((r, idx) => `<tr><td>${idx+1}</td><td>${r.type}</td><td>${r.accNo}</td><td>${r.ins}</td><td><span class="status-badge">${r.status}</span></td><td>Rs. ${formatINR(r.amt)}</td></tr>`).join('');
-                    html += `<tr class="total-row"><td colspan="5" style="text-align:right;">TOTAL COLLECTED (${dailyRows.length} A/C)</td><td>Rs. ${formatINR(totalAmt)}</td></tr>`;
-                    tbody.innerHTML = html;
-                } else tbody.innerHTML = `<tr><td colspan="6" class="no-data">No collections recorded for ${dRange}.</td></tr>`;
-
-                if (rAs > 0 || mAs > 0) {
-                    document.getElementById('perfReportContainer').style.display = 'block';
-                    document.getElementById('printPerfBtn').style.display = 'block';
-                    document.getElementById('copyPerfBtn').style.display = 'block';
-
-                    let wa = `📅 *Date:* ${dRange}\n🏢 *Branch:* ${currentSession.branch.toUpperCase()}\n👤 *Executive:* ${currentSession.executive.toUpperCase()}\n\n`;
-                    wa += `📊 *--- ACCOUNT SUMMARY (${monthNumLabel}) ---*\n*REGULAR:* Assigned: ${rAs} | Completed: ${rComp} | Remaining: ${rPen}\n*MATURED:* Assigned: ${mAs} | Completed: ${mComp} | Remaining: ${mPen}\n\n`;
-                    wa += `📌 *--- TODAY'S WORK ---*\nLOCK: ${rL+mL} | PCR: ${rP+mP}\nQR: ${rQ+mQ} | OP: ${rO+mO}\nSEIZING: ${rS+mS}\n\n`;
-                    const sec = (t, arr, amt, sz) => arr.length ? `*${t}:*\n${arr.join('\n')}\n_(Total: ${sz ? arr.length + ' Accounts' : 'Rs.' + formatINR(amt)})_\n\n` : '';
-                    if (dailyRows.length) wa += `📝 *--- COLLECTION DETAILS ---*\n\n${sec('1. LOCK AMOUNT', lockI, lockA, false)}${sec('2. PCR', pcrI, pcrA, false)}${sec('3. QR', qrI, qrA, false)}${sec('4. OFFICE / OTHERS', opI, opA, false)}${sec('5. SEIZING', szI, 0, true)}`;
-                    whatsappReportString = wa.trim();
-                } else {
-                    document.getElementById('perfReportContainer').style.display = 'none';
-                    document.getElementById('printPerfBtn').style.display = 'none';
-                    document.getElementById('copyPerfBtn').style.display = 'none';
-                    alert(`No accounts found for ${formatMonthLabel(selectedMonth)}!`);
-                }
-                btn.innerHTML = '<i class="fas fa-search"></i> Search';
-            });
+        function openEditModal(idx) {
+            const item = campDays[idx];
+            if (!item) return;
+            document.getElementById('editIndex').value = idx;
+            document.getElementById('editModalDate').innerText = formatDateSlash(item.date);
+            document.getElementById('editDaInput').value = item.da;
+            document.getElementById('editTaInput').value = item.ta;
+            document.getElementById('editModal').style.display = 'flex';
         }
-        function copyWhatsAppReport() {
-            if (!whatsappReportString) return;
-            navigator.clipboard.writeText(whatsappReportString).then(() => alert("✅ Report copied! You can paste it in WhatsApp."));
-        }
-
-        // ================= 5. MONTH TARGET REPORT =================
-        function formatInsList(setObj, isMatured) {
-            const arr = Array.from(setObj).filter(Boolean);
-            if (!arr.length) return '';
-            if (isMatured) arr.sort(); else arr.sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
-            return `(${arr.join(', ')})`;
-        }
-        async function loadMyTargetReport() {
-            const monthVal = getSelectedMonth();
-            const monthLabel = formatMonthNumeric(monthVal);
-            const branch = currentSession.branch, exec = currentSession.executive;
-            const btn = document.getElementById('refreshTargetBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-
-            try {
-                const [accSnap, targetSnap] = await Promise.all([
-                    db.ref('assigned_accounts').once('value'),
-                    db.ref(`monthly_targets/${monthVal}/${safeKey(branch)}/${safeKey(exec)}`).once('value')
-                ]);
-                const accData = accSnap.val(), tObj = targetSnap.val();
-                const buckets = {
-                    REGULAR: { insSet: new Set(), assignedCount: 0, assignedAmt: 0, targetAmt: 0, targetSeiz: 0, achAmt: 0, achSeiz: 0, achReceipts: 0, hasData: false },
-                    MATURED: { insSet: new Set(), assignedCount: 0, assignedAmt: 0, targetAmt: 0, targetSeiz: 0, achAmt: 0, achSeiz: 0, achReceipts: 0, hasData: false }
-                };
-                if (tObj) {
-                    if (tObj.REGULAR) { buckets.REGULAR.targetAmt = parseFloat(tObj.REGULAR.amountTarget) || 0; buckets.REGULAR.targetSeiz = parseInt(tObj.REGULAR.seizingTarget, 10) || 0; buckets.REGULAR.hasData = true; }
-                    if (tObj.MATURED) { buckets.MATURED.targetAmt = parseFloat(tObj.MATURED.amountTarget) || 0; buckets.MATURED.targetSeiz = parseInt(tObj.MATURED.seizingTarget, 10) || 0; buckets.MATURED.hasData = true; }
-                }
-                if (accData) {
-                    for (let k in accData) {
-                        let i = accData[k];
-                        if (i.branch === branch && i.executive && i.executive.trim().toUpperCase() === exec.trim().toUpperCase() && i.date && i.date.startsWith(monthVal)) {
-                            if (i.type !== 'REGULAR' && i.type !== 'MATURED') continue;
-                            const b = buckets[i.type]; b.hasData = true; b.assignedCount++; b.assignedAmt += parseFloat(i.amount) || 0;
-                            if (i.type === 'REGULAR' && i.ins) b.insSet.add(String(i.ins));
-                            if (i.type === 'MATURED' && i.maturedYear) b.insSet.add(String(i.maturedYear));
-                            if (i.status && i.status !== 'Pending') {
-                                b.achAmt += parseFloat(i.collectedAmount) || 0;
-                                if (i.status === 'SEIZING') b.achSeiz++; else b.achReceipts++;
-                            }
-                        }
-                    }
-                }
-                if (!buckets.REGULAR.hasData && !buckets.MATURED.hasData) {
-                    document.getElementById('targetReportSheet').style.display = 'none';
-                    document.getElementById('printTargetBtn').style.display = 'none';
-                    btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Report';
-                    return;
-                }
-                document.getElementById('targetBannerTitle').innerText = `${exec.toUpperCase()} - TARGET REPORT (${branch.toUpperCase()})`;
-                document.getElementById('targetBannerMonth').innerText = monthLabel;
-                document.title = `${exec.toUpperCase()} - TARGET REPORT (${monthLabel})`;
-
-                let gAC = 0, gAA = 0, gTA = 0, gAch = 0, gST = 0, gSA = 0, gRec = 0, html = '';
-                ['REGULAR', 'MATURED'].forEach(type => {
-                    const r = buckets[type]; if (!r.hasData) return;
-                    gAC += r.assignedCount; gAA += r.assignedAmt; gTA += r.targetAmt; gAch += r.achAmt; gST += r.targetSeiz; gSA += r.achSeiz; gRec += r.achReceipts;
-                    const pct = r.targetAmt > 0 ? Math.round((r.achAmt / r.targetAmt) * 100) + '%' : '-';
-                    html += `<tr><td class="name-col">${exec.toUpperCase()}</td><td class="type-col">${type}<br>${formatInsList(r.insSet, type==='MATURED')}</td><td>${r.assignedCount}</td><td>${toPoints(r.assignedAmt)}/-</td><td>${toPoints(r.targetAmt)}/-</td><td>${r.targetSeiz}</td><td>${toPoints(r.achAmt)}/-</td><td>${r.achSeiz}</td><td>${r.achReceipts}</td><td class="status-col">${pct}</td></tr>`;
-                });
-                const gPct = gTA > 0 ? Math.round((gAch / gTA) * 100) + '%' : '-';
-                html += `<tr class="target-grand-row"><td class="name-col">GRAND TOTAL</td><td>-</td><td>${gAC}</td><td>${toPoints(gAA)}/-</td><td>${toPoints(gTA)}/-</td><td>${gST}</td><td>${toPoints(gAch)}/-</td><td>${gSA}</td><td>${gRec}</td><td>${gPct}</td></tr>`;
-
-                document.getElementById('kpiRegTarget').innerText = toPoints(buckets.REGULAR.targetAmt) + '/-';
-                document.getElementById('kpiRegAch').innerText = toPoints(buckets.REGULAR.achAmt) + '/-';
-                document.getElementById('kpiMatTarget').innerText = toPoints(buckets.MATURED.targetAmt) + '/-';
-                document.getElementById('kpiMatAch').innerText = toPoints(buckets.MATURED.achAmt) + '/-';
-                document.getElementById('kpiSeizTarget').innerText = gST;
-                document.getElementById('kpiSeizAch').innerText = gSA;
-                document.getElementById('targetTableBody').innerHTML = html;
-                document.getElementById('targetReportSheet').style.display = 'block';
-                document.getElementById('printTargetBtn').style.display = 'block';
-            } finally { btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Report'; }
-        }
-
-        // ================= 6. OP INCENTIVES =================
-        function computeCampLabel(branch, hasRegular, hasMatured, regInsNums, includeBranch) {
-            const nums = Array.from(regInsNums).filter(n => !isNaN(n)).sort((a, b) => a - b);
-            const suffix = nums.length === 1 ? `${nums[0]} INS` : (nums.length > 1 ? `${nums[0]}+` : '');
-            let camp = '';
-            if (hasRegular && hasMatured) camp = suffix ? `REGULAR & MATURED ${suffix}` : 'REGULAR & MATURED';
-            else if (hasRegular) camp = suffix ? `REGULAR ${suffix}` : 'REGULAR';
-            else if (hasMatured) camp = 'MATURED';
-            if (includeBranch) { const b = (branch || '').toUpperCase(); return camp ? `${b} ${camp}`.trim() : (b || '-'); }
-            return camp || '-';
-        }
-
-        function loadOpIncentives() {
-            const monthVal = getSelectedMonth(), monthLabel = formatMonthNumeric(monthVal);
-            const branch = currentSession.branch, exec = currentSession.executive;
-            const btn = document.getElementById('refreshOpBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-
-            db.ref('assigned_accounts').once('value').then((snap) => {
-                const data = snap.val();
-                let hasR = false, hasM = false, regNums = new Set(), rows = [];
-                if (data) {
-                    for (let k in data) {
-                        let i = data[k];
-                        if (i.branch === branch && i.executive && i.executive.trim().toUpperCase() === exec.trim().toUpperCase() && i.date && i.date.startsWith(monthVal)) {
-                            if (i.type === 'REGULAR') { hasR = true; const n = parseInt(i.ins, 10); if (!isNaN(n)) regNums.add(n); }
-                            else if (i.type === 'MATURED') hasM = true;
-                            if (i.status === 'OP' || i.status === 'QR') rows.push({ accNo: i.accountNumber || '', ins: i.ins || '', type: i.type || 'REGULAR', status: i.status, amt: parseFloat(i.collectedAmount) || 0 });
-                        }
-                    }
-                }
-                document.getElementById('opSheetName').innerText = exec.toUpperCase();
-                document.getElementById('opSheetCamp').innerText = computeCampLabel(branch, hasR, hasM, regNums, false);
-                document.title = `${exec.toUpperCase()} - OP REPORT INCENTIVES (${monthLabel})`;
-
-                const total = Math.max(10, rows.length);
-                let html = '';
-                for (let i = 0; i < total; i++) {
-                    if (i < rows.length) {
-                        const r = rows[i];
-                        const insTxt = `${r.ins} ${r.type === 'MATURED' ? '(M)' : '(R)'}`.trim();
-                        html += `<tr><td>${i+1}</td><td>${r.accNo}</td><td>${insTxt}</td><td>${r.status==='OP'?'<span class="tick-mark">&#10003;</span>':''}</td><td>${r.status==='QR'?'<span class="tick-mark">&#10003;</span>':''}</td><td>${Math.round(r.amt)}/-</td><td></td></tr>`;
-                    } else html += `<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
-                }
-                document.getElementById('opTableBody').innerHTML = html;
-                document.getElementById('opSheet').style.display = 'block';
-                document.getElementById('printOpBtn').style.display = 'block';
-                btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Report';
-            });
-        }
-
-        // ================= 7. SEIZING INCENTIVES =================
-        function toggleExtMaturedYear() {
-            document.getElementById('extMatYearDiv').style.display = (document.getElementById('extType').value === 'MATURED') ? 'flex' : 'none';
-        }
-        function getExtraSeizePath() {
-            return `extra_seizing_incentives/${getSelectedMonth()}/${safeKey(currentSession.branch)}/${safeKey(currentSession.executive)}`;
-        }
-        document.getElementById('extraSeizeForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const accNo = document.getElementById('extAccNo').value.trim();
-            const type = document.getElementById('extType').value;
-            const ins = document.getElementById('extIns').value.trim();
-            const matYear = type === 'MATURED' ? document.getElementById('extMatYear').value : '';
-            const yesNo = document.getElementById('extYesNo').value;
-            const btn = document.getElementById('addExtBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; btn.disabled = true;
-            try {
-                await db.ref(getExtraSeizePath()).push({ accountNumber: accNo, type, ins, maturedYear: matYear, seizingFlag: yesNo, timestamp: firebase.database.ServerValue.TIMESTAMP });
-                document.getElementById('extraSeizeForm').reset(); toggleExtMaturedYear(); loadSeizingIncentives();
-            } finally { btn.innerHTML = '<i class="fas fa-plus"></i> Add'; btn.disabled = false; }
-        });
-        async function deleteExtraAccount(key) {
-            if (!confirm("Remove this extra seized account?")) return;
-            await db.ref(`${getExtraSeizePath()}/${key}`).remove();
-            loadSeizingIncentives();
-        }
-        async function loadSeizingIncentives() {
-            const monthVal = getSelectedMonth(), monthLabel = formatMonthNumeric(monthVal);
-            const branch = currentSession.branch, exec = currentSession.executive;
-            const btn = document.getElementById('refreshSeizeBtn');
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-
-            try {
-                const [accSnap, extSnap] = await Promise.all([db.ref('assigned_accounts').once('value'), db.ref(getExtraSeizePath()).once('value')]);
-                const data = accSnap.val(), extData = extSnap.val();
-                let hasR = false, hasM = false, regNums = new Set(), rows = [];
-                if (data) {
-                    for (let k in data) {
-                        let i = data[k];
-                        if (i.branch === branch && i.executive && i.executive.trim().toUpperCase() === exec.trim().toUpperCase() && i.date && i.date.startsWith(monthVal)) {
-                            if (i.type === 'REGULAR') { hasR = true; const n = parseInt(i.ins, 10); if (!isNaN(n)) regNums.add(n); }
-                            else if (i.type === 'MATURED') hasM = true;
-                            if (i.status === 'SEIZING' && i.seizedBy !== 'OTHER') {
-                                rows.push({ accNo: i.accountNumber || '', type: i.type || 'REGULAR', ins: i.ins || '', maturedYear: i.maturedYear || '', yesNo: i.seizingFlag || 'NO', extraKey: null });
-                            }
-                        }
-                    }
-                }
-                if (extData) {
-                    for (let ek in extData) {
-                        let ex = extData[ek];
-                        rows.push({ accNo: ex.accountNumber || '', type: ex.type || 'REGULAR', ins: ex.ins || '', maturedYear: ex.maturedYear || '', yesNo: ex.seizingFlag || 'NO', extraKey: ek });
-                    }
-                }
-                document.getElementById('szSheetName').innerText = exec.toUpperCase();
-                document.getElementById('szSheetCamp').innerText = computeCampLabel(branch, hasR, hasM, regNums, true);
-                document.title = `${exec.toUpperCase()} - SEEZING REPORT INCENTIVES (${monthLabel})`;
-
-                const total = Math.max(16, rows.length);
-                let html = '';
-                for (let i = 0; i < total; i++) {
-                    if (i < rows.length) {
-                        const r = rows[i], isMat = r.type === 'MATURED';
-                        const del = r.extraKey ? `<button class="del-extra-btn hide-print" onclick="deleteExtraAccount('${r.extraKey}')"><i class="fas fa-times"></i></button>` : '';
-                        html += `<tr><td>${i+1}</td><td>${r.accNo}${del}</td><td>${isMat?'':r.ins}</td><td>${isMat?r.ins:''}</td><td>${isMat?r.maturedYear:''}</td><td>${r.yesNo}</td><td></td><td></td></tr>`;
-                    } else html += `<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
-                }
-                document.getElementById('seizeTableBody').innerHTML = html;
-                document.getElementById('seizeSheet').style.display = 'block';
-                document.getElementById('printSeizeBtn').style.display = 'block';
-            } finally { btn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Report'; }
+        function closeEditModal() { document.getElementById('editModal').style.display = 'none'; }
+        function saveDayEdit() {
+            const idx = parseInt(document.getElementById('editIndex').value, 10);
+            if (isNaN(idx) || !campDays[idx]) return;
+            campDays[idx].da = parseFloat(document.getElementById('editDaInput').value) || 0;
+            campDays[idx].ta = parseFloat(document.getElementById('editTaInput').value) || 0;
+            campDays[idx].edited = true;
+            closeEditModal();
+            renderCampSheet();
         }
     </script>
 </body>
