@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Portal - Mandalam Wise Split</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- PDF.JS FOR EXACT VISUAL ROW EXTRACTION -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh; color: white;
+            display: flex; flex-direction: column; align-items: center; padding: 20px 15px;
+        }
+        .circle { position: fixed; border-radius: 50%; background: linear-gradient(135deg, #00d2ff, #3a7bd5); filter: blur(80px); z-index: 0; pointer-events: none; }
+        .circle1 { width: 250px; height: 250px; top: -50px; left: -50px; opacity: 0.4; }
+        .circle2 { width: 300px; height: 300px; bottom: -100px; right: -50px; opacity: 0.3; }
+
+        .container { position: relative; z-index: 1; width: 100%; max-width: 1050px; display: flex; flex-direction: column; gap: 20px; }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 22px 20px; border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .page-header {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 12px;
+            margin-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;
+        }
+        .page-header-left { display: flex; align-items: center; }
+        .back-icon { font-size: 20px; color: #00d2ff; cursor: pointer; margin-right: 14px; transition: 0.3s; }
+        .back-icon:hover { transform: translateX(-4px); }
+        .page-header h3 { font-size: 18px; font-weight: 600; }
+
+        /* PDF Upload Box */
+        .pdf-upload-box {
+            border: 2px dashed rgba(0, 210, 255, 0.45);
+            background: rgba(0, 210, 255, 0.06);
+            border-radius: 12px; padding: 18px; text-align: center;
+            margin-bottom: 14px; cursor: pointer; transition: 0.25s;
+        }
+        .pdf-upload-box:hover { background: rgba(0, 210, 255, 0.12); border-color: #00d2ff; }
+        .pdf-upload-box i { font-size: 28px; color: #00d2ff; margin-bottom: 6px; }
+        .pdf-upload-box p { font-size: 13.5px; color: #fff; font-weight: 600; }
+        .pdf-upload-box span { font-size: 11.5px; color: rgba(255,255,255,0.68); }
+
+        .status-strip {
+            display: none; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+        }
+        .pill {
+            background: rgba(46, 213, 115, 0.14); border: 1px solid rgba(46, 213, 115, 0.4);
+            color: #2ed573; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+        }
+        .pill.warn {
+            background: rgba(246, 211, 101, 0.14); border-color: rgba(246, 211, 101, 0.4); color: #f6d365;
+        }
+        .pill.info {
+            background: rgba(0, 210, 255, 0.14); border-color: rgba(0, 210, 255, 0.4); color: #00d2ff;
+        }
+
+        /* Mandalam Blocks */
+        .mandalam-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+        .mandalam-row {
+            background: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px; padding: 14px;
+            display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: end;
+        }
+        .input-group { display: flex; flex-direction: column; gap: 5px; }
+        .input-group label { font-size: 11px; color: rgba(255,255,255,0.75); font-weight: 500; text-transform: uppercase; }
+        .input-group input {
+            width: 100%; padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px; color: #fff; outline: none; font-size: 13.5px;
+        }
+        .input-group input:focus { border-color: #00d2ff; }
+
+        .btn-del-mandalam {
+            height: 41px; padding: 0 12px;
+            background: rgba(255, 107, 107, 0.18); border: 1px solid rgba(255, 107, 107, 0.45);
+            color: #ff6b6b; border-radius: 8px; cursor: pointer; font-size: 14px;
+        }
+        .btn-del-mandalam:hover { background: #ff6b6b; color: #fff; }
+
+        .btn-add-mandalam {
+            width: 100%; padding: 11px; margin-bottom: 14px;
+            background: rgba(0, 210, 255, 0.12); border: 1.5px dashed rgba(0, 210, 255, 0.55);
+            border-radius: 10px; color: #00d2ff; font-size: 14px; font-weight: 600;
+            cursor: pointer; transition: 0.25s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-add-mandalam:hover { background: rgba(0, 210, 255, 0.22); }
+
+        .opt-row {
+            display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+            font-size: 13px; color: rgba(255,255,255,0.85); cursor: pointer;
+        }
+        .opt-row input { width: 16px; height: 16px; accent-color: #00d2ff; cursor: pointer; }
+
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn-primary {
+            flex: 1; min-width: 150px; padding: 12px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            border: none; border-radius: 10px; color: #fff;
+            font-size: 14.5px; font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 210, 255, 0.3); }
+        .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+        .btn-print {
+            flex: 1; min-width: 150px; padding: 12px;
+            background: linear-gradient(135deg, #2ed573, #27ae60);
+            border: none; border-radius: 10px; color: #fff;
+            font-size: 14.5px; font-weight: 600; cursor: pointer; transition: 0.3s;
+            display: none;
+        }
+        .btn-print:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(46, 213, 115, 0.35); }
+
+        /* Output Sheet (White Printable Area) */
+        #outputSheet {
+            display: none; background: #ffffff; color: #0f172a;
+            border-radius: 12px; padding: 16px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3); width: 100%;
+        }
+        .mandalam-section { margin-bottom: 22px; }
+        .mandalam-section:last-child { margin-bottom: 0; }
+        .mandalam-heading {
+            background: #0f2c59; color: #ffffff;
+            padding: 8px 14px; border-radius: 5px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 15px; font-weight: 700; text-transform: uppercase;
+            margin-bottom: 6px; letter-spacing: 0.5px;
+        }
+        .mandalam-heading span { font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.18); padding: 2px 10px; border-radius: 12px; }
+
+        .pdf-header-img {
+            width: 100%; height: auto; display: block;
+            border: 1px solid #334155; border-bottom: none;
+        }
+        .row-slice-wrap {
+            width: 100%; border-left: 1px solid #334155; border-right: 1px solid #334155;
+            border-bottom: 1px solid #334155; background: #fff;
+            page-break-inside: avoid; break-inside: avoid;
+        }
+        .row-slice-img {
+            width: 100%; height: auto; display: block;
+        }
+
+        .remaining-box {
+            margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+            background: rgba(246, 211, 101, 0.1); border: 1px dashed rgba(246, 211, 101, 0.4);
+            font-size: 12.5px; color: #f6d365; display: none;
+        }
+
+        @media (max-width: 650px) {
+            .mandalam-row { grid-template-columns: 1fr; }
+        }
+
+        /* ================= A4 LANDSCAPE PRINT STYLES ================= */
+        @media print {
+            @page { size: A4 landscape; margin: 6mm; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            body { background: #ffffff !important; padding: 0 !important; margin: 0 !important; }
+            .circle, #controlPanel, #remainingBox { display: none !important; }
+            .container { max-width: 100% !important; width: 100% !important; gap: 0 !important; }
+            #outputSheet {
+                display: block !important; box-shadow: none !important;
+                border-radius: 0 !important; padding: 0 !important; width: 100% !important;
+            }
+            .mandalam-section.page-break-each {
+                page-break-after: always; break-after: page;
+            }
+            .mandalam-section.page-break-each:last-child {
+                page-break-after: auto; break-after: auto;
+            }
+            .mandalam-heading {
+                page-break-after: avoid; break-after: avoid;
+            }
+            .pdf-header-img {
+                page-break-after: avoid; break-after: avoid;
+            }
+            .row-slice-wrap {
+                page-break-inside: avoid !important; break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="circle circle1"></div>
+    <div class="circle circle2"></div>
+
+    <div class="container">
+        <div class="glass-panel" id="controlPanel">
+            <div class="page-header">
+                <div class="page-header-left">
+                    <i class="fas fa-arrow-left back-icon" onclick="navTo('dashboard.html')"></i>
+                    <h3>Mandalam Wise Split & Print</h3>
+                </div>
+            </div>
+
+            <!-- 1. UPLOAD PDF -->
+            <div class="pdf-upload-box" onclick="document.getElementById('pdfFileInput').click()">
+                <i class="fas fa-file-pdf"></i>
+                <p id="pdfFileLabel">Click to Upload Due List PDF</p>
+                <span>Original PDF rows (Address, G1, Vehicle, Amount, Remarks) okka detail kuda miss avvakunda extract avthayi</span>
+                <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;" onchange="loadAndSlicePdf()">
+            </div>
+
+            <div class="status-strip" id="pdfStatusStrip"></div>
+
+            <!-- 2. MANDALAM INPUT BLOCKS -->
+            <div class="mandalam-list" id="mandalamList"></div>
+
+            <button type="button" class="btn-add-mandalam" onclick="addMandalamBlock()">
+                <i class="fas fa-plus-circle"></i> Add Another Mandalam
+            </button>
+
+            <label class="opt-row">
+                <input type="checkbox" id="chkPageBreak" checked>
+                <span>Print each Mandalam on a separate page (Mandalam ki kotha page)</span>
+            </label>
+
+            <div class="btn-group">
+                <button type="button" class="btn-primary" id="btnGenerate" onclick="generateMandalamSheet()">
+                    <i class="fas fa-layer-group"></i> Generate Mandalam List
+                </button>
+                <button type="button" class="btn-print" id="btnPrint" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print / Save PDF
+                </button>
+            </div>
+
+            <div class="remaining-box" id="remainingBox"></div>
+        </div>
+
+        <!-- 3. PRINTABLE OUTPUT SHEET -->
+        <div id="outputSheet"></div>
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        function getSid() { return new URLSearchParams(window.location.search).get('sid'); }
+        function navTo(page) {
+            const sid = getSid();
+            window.location.href = sid ? `${page}?sid=${encodeURIComponent(sid)}` : page;
+        }
+
+        // State
+        let headerImgData = null;
+        let pdfRowsMap = {};       // sno (number) => { sno, images: [dataURL, ...] }
+        let allDetectedSnos = [];  // sorted list of detected S.Nos
+        let mandalamCounter = 0;
+
+        // Add first default Mandalam block on load
+        addMandalamBlock();
+
+        function addMandalamBlock() {
+            mandalamCounter++;
+            const id = mandalamCounter;
+            const list = document.getElementById('mandalamList');
+            const div = document.createElement('div');
+            div.className = 'mandalam-row';
+            div.id = `mBlock_${id}`;
+            div.innerHTML = `
+                <div class="input-group">
+                    <label>Mandalam Name</label>
+                    <input type="text" class="m-name" placeholder="Ex: NAGARAM" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label>Serial Numbers (Comma Separated)</label>
+                    <input type="text" class="m-snos" placeholder="Ex: 2, 6, 9, 10, 34, 43, 55" autocomplete="off">
+                </div>
+                ${id > 1 ? `<button type="button" class="btn-del-mandalam" onclick="removeMandalamBlock(${id})" title="Remove"><i class="fas fa-trash"></i></button>` : '<div></div>'}
+            `;
+            list.appendChild(div);
+        }
+
+        function removeMandalamBlock(id) {
+            const el = document.getElementById(`mBlock_${id}`);
+            if (el) el.remove();
+        }
+
+        // Crop a horizontal slice from a canvas and return PNG dataURL
+        function cropCanvasSlice(srcCanvas, yStart, yEnd, xLeft, xRight) {
+            const sy = Math.max(0, Math.floor(yStart));
+            const ey = Math.min(srcCanvas.height, Math.ceil(yEnd));
+            const sh = ey - sy;
+            const sx = Math.max(0, Math.floor(xLeft));
+            const sw = Math.min(srcCanvas.width - sx, Math.ceil(xRight - xLeft));
+            if (sh <= 4 || sw <= 10) return null;
+
+            const out = document.createElement('canvas');
+            out.width = sw;
+            out.height = sh;
+            const ctx = out.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, sw, sh);
+            ctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+            return out.toDataURL('image/png');
+        }
+
+        // Detect horizontal border lines on rendered canvas
+        function detectHorizontalLines(canvas) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const imgData = ctx.getImageData(0, 0, w, h).data;
+
+            const xStart = Math.floor(w * 0.04);
+            const xEnd = Math.floor(w * 0.96);
+            const sampleStep = 2;
+            const totalSamples = Math.floor((xEnd - xStart) / sampleStep);
+
+            const rawLineYs = [];
+            for (let y = 0; y < h; y++) {
+                let darkCount = 0;
+                const rowOffset = y * w * 4;
+                for (let x = xStart; x < xEnd; x += sampleStep) {
+                    const idx = rowOffset + x * 4;
+                    if (imgData[idx] < 185 && imgData[idx + 1] < 185 && imgData[idx + 2] < 185) {
+                        darkCount++;
+                    }
+                }
+                if (darkCount / totalSamples >= 0.62) {
+                    rawLineYs.push(y);
+                }
+            }
+
+            // Cluster consecutive dark pixel rows into single line centers
+            const lines = [];
+            for (let y of rawLineYs) {
+                if (!lines.length || y - lines[lines.length - 1].end > 4) {
+                    lines.push({ start: y, end: y });
+                } else {
+                    lines[lines.length - 1].end = y;
+                }
+            }
+            return lines.map(l => Math.round((l.start + l.end) / 2));
+        }
+
+        // Detect left & right table margins from canvas so cropped images fit cleanly
+        function detectTableXBounds(canvas, lineY) {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const y = Math.min(canvas.height - 1, Math.max(0, lineY));
+            const row = ctx.getImageData(0, y, w, 1).data;
+            let left = 0, right = w;
+            for (let x = 0; x < w; x++) {
+                if (row[x * 4] < 190 && row[x * 4 + 1] < 190 && row[x * 4 + 2] < 190) {
+                    left = Math.max(0, x - 3);
+                    break;
+                }
+            }
+            for (let x = w - 1; x >= 0; x--) {
+                if (row[x * 4] < 190 && row[x * 4 + 1] < 190 && row[x * 4 + 2] < 190) {
+                    right = Math.min(w, x + 4);
+                    break;
+                }
+            }
+            if (right - left < w * 0.5) return { left: 0, right: w };
+            return { left, right };
+        }
+
+        async function loadAndSlicePdf() {
+            const file = document.getElementById('pdfFileInput').files[0];
+            if (!file) return;
+
+            const label = document.getElementById('pdfFileLabel');
+            const strip = document.getElementById('pdfStatusStrip');
+            label.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Reading "${file.name}"...`;
+            strip.style.display = 'none';
+
+            headerImgData = null;
+            pdfRowsMap = {};
+            allDetectedSnos = [];
+            document.getElementById('outputSheet').style.display = 'none';
+            document.getElementById('btnPrint').style.display = 'none';
+            document.getElementById('remainingBox').style.display = 'none';
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const scale = 2.0; // Crisp HD quality for print
+                const vehRegex = /\b([A-Z]{2}\d{2}[A-Z]{1,3}\d{3,4})\b/i;
+
+                let lastSno = 0;
+                let acColX = null;
+
+                for (let p = 1; p <= pdf.numPages; p++) {
+                    const page = await pdf.getPage(p);
+                    const viewport = page.getViewport({ scale });
+
+                    // Render page to offscreen canvas
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.floor(viewport.width);
+                    canvas.height = Math.floor(viewport.height);
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    await page.render({ canvasContext: ctx, viewport }).promise;
+
+                    // Extract text items mapped to canvas pixel coordinates
+                    const textContent = await page.getTextContent();
+                    const items = textContent.items
+                        .map(it => {
+                            const [vx, vy] = viewport.convertToViewportPoint(it.transform[4], it.transform[5]);
+                            return { str: (it.str || '').trim(), x: vx, y: vy };
+                        })
+                        .filter(it => it.str.length > 0);
+
+                    if (!acColX) {
+                        const acHdr = items.find(it => it.str.toUpperCase().includes('A/C'));
+                        if (acHdr) acColX = acHdr.x;
+                    }
+
+                    // Detect horizontal table borders
+                    let hLines = detectHorizontalLines(canvas);
+                    let xBounds = hLines.length >= 2
+                        ? detectTableXBounds(canvas, hLines[1])
+                        : { left: 0, right: canvas.width };
+
+                    // Build row slices
+                    let slices = [];
+                    if (hLines.length >= 3) {
+                        for (let i = 0; i < hLines.length - 1; i++) {
+                            const y1 = hLines[i];
+                            const y2 = hLines[i + 1];
+                            if (y2 - y1 >= 14) {
+                                slices.push({ y1, y2 });
+                            }
+                        }
+                    } else {
+                        // Fallback if PDF has no horizontal border lines: slice around Veh.No anchors
+                        const anchors = items.filter(it => vehRegex.test(it.str)).sort((a, b) => a.y - b.y);
+                        const hdrItem = items.find(it => it.str.toUpperCase().includes('PARTY'));
+                        if (hdrItem && !headerImgData) {
+                            headerImgData = cropCanvasSlice(canvas, hdrItem.y - 18, hdrItem.y + 22, 0, canvas.width);
+                        }
+                        for (let i = 0; i < anchors.length; i++) {
+                            const y1 = (i === 0) ? Math.max(0, anchors[i].y - 50) : Math.round((anchors[i - 1].y + anchors[i].y) / 2);
+                            const y2 = (i === anchors.length - 1) ? Math.min(canvas.height, anchors[i].y + 85) : Math.round((anchors[i].y + anchors[i + 1].y) / 2);
+                            slices.push({ y1, y2 });
+                        }
+                    }
+
+                    // Classify each slice (Header vs Data Row vs Continuation of previous page's last row)
+                    for (let sIdx = 0; sIdx < slices.length; sIdx++) {
+                        const sl = slices[sIdx];
+                        const sliceItems = items.filter(it => it.y >= sl.y1 - 6 && it.y <= sl.y2 + 6);
+                        if (!sliceItems.length) continue;
+
+                        const joinedUpper = sliceItems.map(it => it.str.toUpperCase()).join(' ');
+
+                        // Skip branch/title banner above table
+                        if (joinedUpper.includes('ADDRESS DUE LIST') || (joinedUpper.includes('BRANCH') && joinedUpper.includes('AREA'))) {
+                            continue;
+                        }
+
+                        // Capture Table Header once
+                        if (joinedUpper.includes('PARTY ADDRESS') || (joinedUpper.includes('VEH.NO') && joinedUpper.includes('DUE AMNT'))) {
+                            if (!headerImgData) {
+                                headerImgData = cropCanvasSlice(canvas, sl.y1, sl.y2, xBounds.left, xBounds.right);
+                            }
+                            continue;
+                        }
+
+                        const hasVeh = sliceItems.some(it => vehRegex.test(it.str));
+                        const hasAcNo = sliceItems.some(it => {
+                            const inAc = acColX ? (it.x >= acColX - 25 && it.x <= acColX + 65) : (it.x >= canvas.width * 0.03 && it.x <= canvas.width * 0.14);
+                            return inAc && /^\d{5,7}[A-Z]?$/i.test(it.str);
+                        });
+
+                        // Find S.No in far left column
+                        const snoCutoffX = acColX ? (acColX - 8) : (canvas.width * 0.055);
+                        const snoCandidates = sliceItems.filter(it => it.x < snoCutoffX && /^\d{1,4}$/.test(it.str));
+
+                        // If it's a data row (has Veh.No or A/C No)
+                        if (hasVeh || hasAcNo) {
+                            let snoVal = lastSno + 1;
+                            if (snoCandidates.length) {
+                                const parsed = parseInt(snoCandidates[0].str, 10);
+                                if (!isNaN(parsed) && parsed > 0 && parsed <= lastSno + 5) {
+                                    snoVal = parsed;
+                                }
+                            }
+                            lastSno = snoVal;
+
+                            const imgUrl = cropCanvasSlice(canvas, sl.y1, sl.y2, xBounds.left, xBounds.right);
+                            if (imgUrl) {
+                                if (!pdfRowsMap[snoVal]) {
+                                    pdfRowsMap[snoVal] = { sno: snoVal, images: [] };
+                                    allDetectedSnos.push(snoVal);
+                                }
+                                pdfRowsMap[snoVal].images.push(imgUrl);
+                            }
+                        } else if (sIdx <= 1 && lastSno > 0 && pdfRowsMap[lastSno]) {
+                            // Continuation slice at top of next page (belongs to previous page's last row)
+                            const isTotalRow = sliceItems.length <= 4 && sliceItems.some(it => /^[\d,]+\.\d{2}$/.test(it.str));
+                            if (!isTotalRow) {
+                                const contImg = cropCanvasSlice(canvas, sl.y1, sl.y2, xBounds.left, xBounds.right);
+                                if (contImg) pdfRowsMap[lastSno].images.push(contImg);
+                            }
+                        }
+                    }
+                }
+
+                allDetectedSnos.sort((a, b) => a - b);
+                label.innerText = `Uploaded: ${file.name}`;
+                strip.style.display = 'flex';
+                strip.innerHTML = `
+                    <span class="pill"><i class="fas fa-check-circle"></i> ${allDetectedSnos.length} Accounts Ready</span>
+                    <span class="pill info">Pages: ${pdf.numPages}</span>
+                    ${allDetectedSnos.length ? `<span class="pill info">S.No: ${allDetectedSnos[0]} to ${allDetectedSnos[allDetectedSnos.length - 1]}</span>` : ''}
+                `;
+
+            } catch (err) {
+                label.innerText = 'Click to Upload Due List PDF';
+                alert("PDF Read Error: " + err.message);
+            }
+        }
+
+        function parseSerialList(str) {
+            const nums = [];
+            String(str || '').split(/[,\s]+/).forEach(tok => {
+                const n = parseInt(tok.trim(), 10);
+                if (!isNaN(n) && n > 0) nums.push(n);
+            });
+            return nums;
+        }
+
+        function generateMandalamSheet() {
+            if (!allDetectedSnos.length) {
+                return alert("Mundhu Due List PDF upload cheyandi!");
+            }
+
+            const rows = document.querySelectorAll('.mandalam-row');
+            const groups = [];
+            const usedSnos = new Set();
+            const missingSnos = [];
+            const duplicateSnos = [];
+
+            rows.forEach(r => {
+                const name = (r.querySelector('.m-name').value || '').trim();
+                const snos = parseSerialList(r.querySelector('.m-snos').value);
+                if (name && snos.length) {
+                    const validSnos = [];
+                    snos.forEach(s => {
+                        if (!pdfRowsMap[s]) {
+                            missingSnos.push(s);
+                        } else {
+                            if (usedSnos.has(s)) duplicateSnos.push(s);
+                            usedSnos.add(s);
+                            validSnos.push(s);
+                        }
+                    });
+                    if (validSnos.length) groups.push({ name, snos: validSnos });
+                }
+            });
+
+            if (!groups.length) {
+                return alert("Kanisam oka Mandalam Name mariyu valid Serial Numbers enter cheyandi!");
+            }
+
+            const pageBreakEach = document.getElementById('chkPageBreak').checked;
+            const out = document.getElementById('outputSheet');
+
+            out.innerHTML = groups.map(g => {
+                const rowsHtml = g.snos.map(sno => {
+                    const rowObj = pdfRowsMap[sno];
+                    const imgsHtml = rowObj.images.map(src => `<img src="${src}" class="row-slice-img" alt="S.No ${sno}">`).join('');
+                    return `<div class="row-slice-wrap">${imgsHtml}</div>`;
+                }).join('');
+
+                return `
+                    <div class="mandalam-section ${pageBreakEach ? 'page-break-each' : ''}">
+                        <div class="mandalam-heading">
+                            <div>MANDALAM : ${g.name}</div>
+                            <span>${g.snos.length} ACCOUNTS</span>
+                        </div>
+                        ${headerImgData ? `<img src="${headerImgData}" class="pdf-header-img" alt="Table Header">` : ''}
+                        ${rowsHtml}
+                    </div>
+                `;
+            }).join('');
+
+            out.style.display = 'block';
+            document.getElementById('btnPrint').style.display = 'block';
+
+            // Show remaining/missing/duplicate S.Nos helper box (hidden during print)
+            const remaining = allDetectedSnos.filter(s => !usedSnos.has(s));
+            const remBox = document.getElementById('remainingBox');
+            let notes = [];
+            if (missingSnos.length) notes.push(`<b>PDF lo dorakani S.No:</b> ${[...new Set(missingSnos)].join(', ')}`);
+            if (duplicateSnos.length) notes.push(`<b>Rendu sarlu enter ayina S.No:</b> ${[...new Set(duplicateSnos)].join(', ')}`);
+            if (remaining.length) notes.push(`<b>Inka add cheyani migilina S.No (${remaining.length}):</b> ${remaining.join(', ')}`);
+            else notes.push(`<b>Super!</b> PDF lo unna anni ${allDetectedSnos.length} accounts cover ayyayi.`);
+
+            remBox.innerHTML = notes.join('<br>');
+            remBox.style.display = 'block';
+
+            out.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
